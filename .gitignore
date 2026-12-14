@@ -1,0 +1,6 @@
+# Published build (dotnet publish host -o app) and build output
+app/
+host/bin/
+host/obj/
+.vs/
+*.user

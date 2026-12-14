@@ -1,0 +1,129 @@
+// What bites: species, sizes, rarity (pure logic in CW.fishLogic) and how each catch looks (CW.fish).
+window.CW = window.CW || {};
+CW.fishLogic = (function () {
+  // w = daytime weight, night = weight at night (replaces w), storm = multiplier at full storm.
+  // len in art pixels (as drawn), kg range for the speech bubble and personal bests.
+  const SPECIES = [
+    { id: 'sardine', name: 'SARDINE', tier: 'common', w: 30, len: [3, 4], kg: [0.05, 0.2], belly: [196, 206, 216], back: [84, 108, 140], ratio: 0.34 },
+    { id: 'mackerel', name: 'MACKEREL', tier: 'common', w: 25, len: [5, 7], kg: [0.3, 1.4], belly: [206, 214, 220], back: [44, 112, 118], ratio: 0.32, stripes: true },
+    { id: 'bream', name: 'SEA BREAM', tier: 'common', w: 18, len: [5, 7], kg: [0.4, 2.2], belly: [214, 208, 182], back: [150, 150, 118], ratio: 0.5 },
+    { id: 'snapper', name: 'SNAPPER', tier: 'common', w: 12, len: [6, 9], kg: [1, 5], belly: [240, 150, 120], back: [196, 62, 58], ratio: 0.42 },
+    { id: 'tuna', name: 'TUNA', tier: 'uncommon', w: 4, len: [9, 13], kg: [8, 45], belly: [206, 214, 224], back: [36, 58, 108], ratio: 0.4, finlets: true, fight: 2.2 },
+    { id: 'puffer', name: 'PUFFERFISH', tier: 'uncommon', w: 3, len: [4, 5], kg: [0.3, 1.1], belly: [232, 216, 150], back: [150, 128, 70], ratio: 0.55 },
+    { id: 'squid', name: 'SQUID', tier: 'uncommon', w: 2, night: 6, len: [6, 8], kg: [0.3, 1.6], belly: [240, 200, 208], back: [204, 132, 160] },
+    { id: 'boot', name: 'OLD BOOT', tier: 'junk', w: 3, storm: 4, len: [4, 4], kg: [0.6, 0.9] },
+    { id: 'swordfish', name: 'SWORDFISH', tier: 'rare', w: 1.6, len: [13, 17], kg: [50, 220], belly: [190, 204, 226], back: [46, 66, 120], ratio: 0.3, bill: true, fight: 3 },
+    { id: 'moonfish', name: 'MOONFISH', tier: 'rare', w: 0, night: 2.5, len: [6, 8], kg: [1, 3.5], belly: [214, 236, 255], back: [140, 184, 240], ratio: 0.7, glow: true },
+    { id: 'golden', name: 'GOLDEN FISH', tier: 'veryrare', w: 0.5, len: [5, 7], kg: [1, 2.5], belly: [255, 226, 110], back: [236, 164, 30], ratio: 0.42, sparkle: true },
+    { id: 'serpent', name: 'SEA SERPENT', tier: 'legendary', w: 0.1, len: [20, 20], kg: [999, 999] },
+  ];
+  const byId = {};
+  for (const s of SPECIES) byId[s.id] = s;
+
+  function weight(s, ctx) {
+    let w = ctx.night && s.night != null ? s.night : s.w;
+    if (s.storm) w *= 1 + (s.storm - 1) * Math.max(0, Math.min(1, ctx.storm || 0));
+    if (s.id === 'tuna') { const m = ctx.month | 0; w *= m >= 5 && m <= 7 ? 1.5 : m === 11 || m <= 1 ? 0.5 : 1; }
+    return w;
+  }
+
+  const r2 = (v) => (v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
+
+  // ctx: {rnd, night, storm, month, force} -> {id, name, tier, len, kg}
+  function roll(ctx) {
+    const rnd = ctx.rnd || Math.random;
+    let s = ctx.force && byId[ctx.force];
+    if (!s) {
+      const ws = SPECIES.map((sp) => weight(sp, ctx));
+      let r = rnd() * ws.reduce((a, b) => a + b, 0);
+      s = SPECIES[SPECIES.length - 1];
+      for (let i = 0; i < SPECIES.length; i++) if ((r -= ws[i]) <= 0 && ws[i] > 0) { s = SPECIES[i]; break; }
+    }
+    // Mostly small ones; now and then a big one.
+    const u = Math.pow(rnd(), 1.8);
+    const len = Math.round(s.len[0] + u * (s.len[1] - s.len[0]));
+    const v = Math.max(0, Math.min(1, Math.pow(u, 1.3) * (0.8 + 0.4 * rnd())));
+    const kg = Math.max(s.kg[0], Math.min(s.kg[1], r2(s.kg[0] + v * (s.kg[1] - s.kg[0]))));
+    return { id: s.id, name: s.name, tier: s.tier, len, kg };
+  }
+
+  // Catch log {id: {n, best}} -> whether this was the first of its kind / a new personal best.
+  function record(log, c) {
+    const e = log[c.id] || (log[c.id] = { n: 0, best: 0 });
+    const first = e.n === 0;
+    const best = !first && c.kg > e.best;
+    e.n++;
+    if (c.kg > e.best) e.best = c.kg;
+    return { first, best };
+  }
+
+  const kgText = (kg) => (kg < 1 ? Math.round(kg * 1000) + 'G' : (kg >= 10 ? Math.round(kg) : kg.toFixed(1)) + 'KG');
+
+  return { SPECIES, byId, weight, roll, record, kgText };
+})();
+
+// Drawing a catch. Horizontal, centred on (x, y), head to the right unless flipped.
+CW.fish = (function () {
+  const F = CW.fishLogic;
+  const out = {};
+
+  out.draw = function (c, x, y, flip, o) {
+    const g = CW.gfx;
+    o = o || {};
+    const s = F.byId[c.id || c];
+    if (!s) return;
+    const L = c.len || s.len[0];
+    const f = flip ? -1 : 1;
+    const P = (dx, dy, col) => g.px(Math.round(x + dx * f), Math.round(y + dy), col);
+    if (s.id === 'boot') { CW.island.drawThing('boot', x, y + 1, flip); return; }
+    if (s.id === 'serpent') return;
+    if (s.id === 'squid') {
+      const rows = ['.t.t.mmmm.', 'tttttmmmmm', 't.t.tmmmmm', '.t.t.mmmm.'];
+      const k = Math.max(0, Math.min(1, o.cooked || 0)) * 0.6;
+      const pal = { t: g.lit(g.mix(s.back, [128, 74, 36], k)), m: g.lit(g.mix(s.belly, [128, 74, 36], k)) };
+      g.sprite(rows, Math.round(x - 5), Math.round(y - 2), pal, flip);
+      P(3, -1, g.lit([30, 20, 30]));
+      return;
+    }
+    if (s.id === 'puffer' && o.puffed) {
+      const back = g.lit(s.back), belly = g.lit(s.belly);
+      g.disc(x, y, 3, belly);
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= -1; dy++) if (dx * dx + dy * dy <= 10) P(dx, dy, back);
+      for (const [dx, dy] of [[0, -4], [-3, -3], [3, -3], [-4, 0], [4, 0], [-3, 3], [3, 3], [0, 4]]) P(dx, dy, g.lit([120, 100, 60]));
+      P(2, -1, g.lit([20, 20, 20]));
+      return;
+    }
+    // Generic fish: lens-shaped body, back colour on top, forked tail, eye near the head.
+    const H = Math.max(2, Math.round(L * (s.ratio || 0.4)));
+    const ck = Math.max(0, Math.min(1, o.cooked || 0)) * 0.6;
+    const cook = (c) => g.mix(c, [128, 74, 36], ck);
+    const back = g.lit(cook(s.back)), belly = g.lit(cook(s.belly)), dark = g.lit(cook(g.scale(s.back, 0.7)));
+    const x0 = -Math.floor(L / 2);
+    for (let i = 0; i < L; i++) {
+      const u = (i + 0.5) / L;
+      const hh = Math.max(0.5, (H / 2) * Math.pow(Math.sin(Math.PI * Math.min(0.98, 0.12 + u * 0.88)), 0.7));
+      const top = Math.round(-hh), bot = Math.round(hh - (H % 2 ? 0 : 1));
+      for (let j = top; j <= bot; j++) {
+        let col = j < 0 || (H <= 2 && j === top) ? back : belly;
+        if (s.stripes && j < 0 && (i & 1)) col = dark;
+        P(x0 + i, j, col);
+      }
+      if (s.finlets && i > 1 && i < L - 3 && (i % 2 === 0)) { P(x0 + i, bot + 1, dark); P(x0 + i, top - 1, dark); }
+    }
+    // Tail.
+    const tx = x0 - 1;
+    const tl = Math.max(1, Math.round(H / 2));
+    for (let k = 0; k <= tl; k++) { P(tx - (k > 0 ? 1 : 0), -k, back); P(tx - (k > 0 ? 1 : 0), k - (H % 2 ? 0 : 1) + (k === 0 ? 0 : 0), back); }
+    // Dorsal fin on bigger fish.
+    if (L >= 7) P(x0 + Math.floor(L * 0.45), -Math.round(H / 2) - 1, dark);
+    if (L >= 11) P(x0 + Math.floor(L * 0.45) - 1, -Math.round(H / 2) - 1, dark);
+    // Bill.
+    if (s.bill) for (let k = 0; k < Math.round(L * 0.35); k++) P(x0 + L + k, -1 + (k > 2 ? 0 : 0), dark);
+    // Eye.
+    P(x0 + L - 2, H > 2 ? -1 : 0, g.lit([20, 20, 24]));
+    if (s.sparkle && Math.random() < 0.5) g.blend(x + (Math.random() - 0.5) * (L + 4), y + (Math.random() - 0.5) * (H + 4), [255, 255, 220], 0.9);
+    if (s.glow && CW.env && CW.env.dark > 0.3) g.glow(x, y, 6, [120, 180, 255], 0.35 * CW.env.dark);
+  };
+
+  return out;
+})();

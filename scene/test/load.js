@@ -1,0 +1,17 @@
+// Loads the browser scripts (classic scripts on a global CW namespace) into Node for testing.
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ctx = { CW: {}, Math, Date, console, Map, Intl };
+ctx.window = ctx;
+vm.createContext(ctx);
+for (const f of ['config.js', 'mapping.js', 'geo.js', 'icons.js', 'projects.js', 'sched.js', 'fish.js', 'food.js', 'finds.js', 'salvage.js', 'pets.js', 'journal.js']) {
+  const file = path.join(__dirname, '..', 'js', f);
+  vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });
+}
+module.exports = {
+  map: ctx.CW.map, config: ctx.CW.config, iconLogic: ctx.CW.iconLogic,
+  projLogic: ctx.CW.projLogic, schedLogic: ctx.CW.schedLogic, fishLogic: ctx.CW.fishLogic, foodLogic: ctx.CW.foodLogic, findLogic: ctx.CW.findLogic,
+  salvageLogic: ctx.CW.salvageLogic, petLogic: ctx.CW.petLogic, geo: ctx.CW.geo, journalLogic: ctx.CW.journalLogic,
+};
