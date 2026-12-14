@@ -17,9 +17,10 @@
   const asleepTime = () => CW.env.dayPart === 'sleep';
 
   // ---- overlay: sound effects, dreams, far lightning ------------------------------------------
-  const N = (CW.nights = { fxs: [], dream: null, flash: 0, flashX: 0, lastDream: null });
+  const N = (CW.nights = { fxs: [], dream: null, flash: 0, flashX: 0, lastDream: null, lastKind: null, lastDreamS: 0 });
   // A sound written in the air ("CLICK CLICK"), or words mumbled in his sleep (talk).
   const sfx = (text, x, y, life, talk) => N.fxs.push({ text, x, y, t: 0, life: life || 2.2, talk: !!talk });
+  N.sfx = sfx;
   N.update = function (dt) {
     for (const s of N.fxs) s.t += dt;
     N.fxs = N.fxs.filter((s) => s.t < s.life);
@@ -51,31 +52,165 @@
       while (y < hy - 1) { const nx = x + Math.round(rnd(-2, 2)), ny = y + 3; g.line(x, y, nx, ny, g.pack([240, 240, 255])); x = nx; y = ny; }
     }
   }
-  const DREAM_SPR = {
-    ship: { rows: ['....w.....', '...ww.....', '..www.ww..', 'hhhhhhhhhh', '.hhhhhhhh.'], pal: { w: [235, 230, 220], h: [90, 70, 60] } },
-    bread: { rows: ['.bbbbb.', 'bcbcbcb', 'bbbbbbb'], pal: { b: [200, 140, 70], c: [236, 196, 120] } },
-    heart: { rows: ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'], pal: { r: [226, 60, 70] } },
-    home: { rows: ['..r..', '.rrr.', 'rrrrr', '.w.w.', '.www.'], pal: { r: [196, 80, 60], w: [220, 200, 160] } },
-    pet: { rows: ['.gg.', 'gggy', '.gg.', '.r..'], pal: { g: [60, 170, 80], y: [240, 200, 60], r: [220, 60, 40] } },
-    treasure: { rows: ['.yy.y', 'yyyyy', 'yyyyy'], pal: { y: [240, 200, 60] } },
-    shark: { rows: ['...k..', '..kk..', '.kkk..', 'bbbbbb'], pal: { k: [70, 80, 96], b: [70, 130, 200] } },
+  // ---- dreams: a little animated scene in a cloud above his head ------------------------------
+  // Kinds: rescue (a ship picks him up), feast, bigfish, home, flying, treasure, pet (one of his pets), snow
+  // (in winter) and shark (the nightmare). N.dreamAt(x, y) starts one; it plays for about 9 seconds.
+  const pal = (o) => { const r = {}; for (const k in o) r[k] = g.pack(o[k]); return r; };
+  const SP = {
+    ship: { rows: ['....w.....', '...ww.....', '..www.ww..', 'hhhhhhhhhh', '.hhhhhhhh.'], pal: pal({ w: [250, 248, 240], h: [128, 84, 56] }) },
+    home: { rows: ['......c..', '..rrrrcr.', '.rrrrrrrr', 'rrrrrrrrr', '.wwwwwww.', '.wywwddw.', '.wwwwddw.'], pal: pal({ r: [200, 84, 64], w: [238, 222, 186], y: [255, 214, 100], d: [120, 80, 50], c: [130, 120, 120] }) },
+    chicken: { rows: ['..bbbb..', '.bBBBBb.', 'bBBBBBBb', 'bbbbbbbw', 'pppppppp'], pal: pal({ b: [168, 96, 44], B: [206, 138, 66], w: [246, 240, 226], p: [226, 228, 238] }) },
+    cake: { rows: ['..c..', 'kkkkk', 'wwwww', 'kkkkk'], pal: pal({ c: [240, 240, 250], k: [240, 150, 172], w: [255, 250, 240] }) },
+    chest: { rows: ['.dddddd.', 'dyyyyyyd', 'dddkdddd', 'dyyyyyyd', 'dddddddd'], pal: pal({ d: [124, 82, 44], y: [236, 196, 70], k: [40, 30, 20] }) },
+    flyA: { rows: ['.a.a..', 'lbbbbs', '......'], pal: pal({ a: [236, 190, 150], b: [70, 110, 190], l: [150, 110, 70], s: [236, 190, 150] }) },
+    flyB: { rows: ['......', 'lbbbbs', '.a.a..'], pal: pal({ a: [236, 190, 150], b: [70, 110, 190], l: [150, 110, 70], s: [236, 190, 150] }) },
+    birdA: { rows: ['bb....', '.bggry', '..gg..'], pal: pal({ r: [214, 48, 40], g: [52, 170, 72], b: [40, 110, 210], y: [246, 206, 60] }) },
+    birdB: { rows: ['......', '.gggry', 'bbgg..'], pal: pal({ r: [214, 48, 40], g: [52, 170, 72], b: [40, 110, 210], y: [246, 206, 60] }) },
+    turtle: { rows: ['..kkkk..', '.kSsSsk.', 'kSsSsSsh', 'h.....h.'], pal: pal({ s: [96, 120, 60], S: [136, 156, 78], k: [62, 80, 40], h: [150, 170, 110] }) },
+    fin: { rows: ['...k', '..kk', '.kkk', 'kkkk'], pal: pal({ k: [80, 90, 106] }) },
+    raft: { rows: ['..w..', '..ww.', '..b..', 'bbbbb'], pal: pal({ w: [250, 248, 240], b: [140, 96, 56] }) },
+    heart: { rows: ['r.r', 'rrr', '.r.'], pal: pal({ r: [226, 60, 80] }) },
+  };
+  const spr = (k, x, y, flip) => g.sprite(SP[k].rows, Math.round(x), Math.round(y), SP[k].pal, flip);
+  const RX = 15, RY = 9; // the scene's oval inside the cloud
+  const fill = (cx, cy, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = cx - RX; x <= cx + RX; x++) g.px(x, y, c); };
+  function sea(cx, cy, t, top) {
+    const yT = cy + (top || 3);
+    fill(cx, cy, yT, cy + RY, g.pack([84, 146, 214]));
+    for (let x = cx - RX; x <= cx + RX; x++) if (Math.sin(x * 0.9 + t * 3) > 0.55) g.px(x, yT, g.pack([200, 228, 250]));
+  }
+  const SCENES = {
+    rescue(cx, cy, t) {
+      sea(cx, cy, t, 3);
+      const x = cx - 19 + t * 2.4, y = cy + 3 - (Math.sin(t * 3) > 0 ? 1 : 0);
+      spr('ship', x - 5, y - 4);
+      const skin = g.pack([236, 190, 150]);
+      g.px(x + 1, y - 5, g.pack([70, 110, 190])); g.px(x + 1, y - 6, skin); // him on deck, waving
+      g.px(x + 2, Math.floor(t * 5) % 2 ? y - 7 : y - 6, skin);
+      g.disc(cx + 10, cy - 5, 2, g.pack([255, 222, 120]));
+    },
+    feast(cx, cy, t) {
+      fill(cx, cy, cy + 4, cy + RY, g.pack([150, 104, 66]));
+      for (let x = cx - RX; x <= cx + RX; x++) g.px(x, cy + 3, g.pack([196, 140, 90]));
+      spr('chicken', cx - 11, cy - 2);
+      spr('cake', cx + 3, cy - 1);
+      if (Math.floor(t * 8) % 3) g.px(cx + 5, cy - 2, g.pack([255, 200, 80])); // candle flame
+      for (let k = 0; k < 3; k++) {
+        const yy = cy - 3 - ((t * 5 + k * 2.4) % 6);
+        g.px(cx - 8 + k * 2 + Math.round(Math.sin(t * 4 + k)), Math.round(yy), g.pack([250, 250, 255]));
+      }
+    },
+    bigfish(cx, cy, t) {
+      sea(cx, cy, t, 4);
+      const u = (t % 3.4) / 3.4;
+      if (u > 0.04 && u < 0.96) CW.fish.draw({ id: 'tuna', len: 11 }, cx - 12 + u * 24, cy + 3 - Math.sin(u * Math.PI) * 9, false);
+      const sp = u < 0.12 ? cx - 12 : u > 0.88 ? cx + 12 : null;
+      if (sp != null) for (const dx of [-2, 0, 2]) g.px(sp + dx, cy + 2 - (dx === 0 ? 1 : 0), g.pack([230, 244, 255]));
+    },
+    home(cx, cy, t) {
+      fill(cx, cy, cy + 4, cy + RY, g.pack([116, 184, 104]));
+      spr('home', cx - 7, cy - 3);
+      if (Math.sin(t * 6) > -0.6) g.px(cx - 5, cy + 2, g.pack([255, 236, 140]));
+      for (let k = 0; k < 3; k++) {
+        const yy = cy - 4 - ((t * 2.5 + k * 2) % 6);
+        g.px(cx - 1 + Math.round(Math.sin(t * 2 + k) * 0.8) + k % 2, Math.round(yy), g.pack([190, 190, 200]));
+      }
+      g.px(cx + 8, cy + 3, g.pack([120, 84, 50])); g.px(cx + 8, cy + 2, g.pack([120, 84, 50]));
+      g.disc(cx + 8, cy - 1, 2, g.pack([72, 150, 72]));
+    },
+    flying(cx, cy, t) {
+      sea(cx, cy, t, 5);
+      for (const [dx, dy] of [[-9, -5], [6, -6]]) { const x = cx + dx - Math.round(t * 1.5); for (let k = 0; k < 4; k++) g.px(x + k, cy + dy, g.pack([255, 255, 255])); }
+      spr(Math.floor(t * 6) % 2 ? 'flyA' : 'flyB', cx - 17 + t * 3, cy - 2 + Math.sin(t * 2) * 1.5);
+    },
+    treasure(cx, cy, t) {
+      fill(cx, cy, cy + 4, cy + RY, g.pack([232, 204, 140]));
+      spr('chest', cx - 4, cy);
+      for (let k = 0; k < 5; k++) {
+        const ph = (t * 1.3 + k * 0.29) % 1, dir = k - 2;
+        const x = cx + dir * ph * 5, y = cy - Math.sin(ph * Math.PI) * 8;
+        g.px(Math.round(x), Math.round(y), g.pack([246, 206, 70]));
+        if (ph < 0.5) g.px(Math.round(x), Math.round(y) - 1, g.pack([255, 240, 170]));
+      }
+    },
+    pet(cx, cy, t, d) {
+      if (d.pet === 'bird') {
+        const a = t * 1.6;
+        spr(Math.floor(t * 8) % 2 ? 'birdA' : 'birdB', cx - 3 + Math.cos(a) * 9, cy - 2 + Math.sin(a) * 4, Math.sin(a) > 0);
+      } else if (d.pet === 'turtle') {
+        sea(cx, cy, t, 3);
+        spr('turtle', cx - 14 + ((t * 3) % 24), cy, false);
+      } else {
+        sea(cx, cy, t, -2);
+        const x = cx - 12 + ((t * 4) % 24), y = cy + 3 + Math.sin(t * 3) * 2;
+        g.sprite(['y.byk', 'yybyy', 'y.by.'], Math.round(x), Math.round(y), pal({ y: [252, 210, 50], b: [50, 110, 220], k: [20, 20, 30] }));
+      }
+      const beat = Math.sin(t * 6) > 0;
+      spr('heart', cx - 1, cy - 7 + (beat ? 0 : 1));
+    },
+    snow(cx, cy, t) {
+      fill(cx, cy, cy - RY, cy + RY, g.pack([176, 190, 226]));
+      fill(cx, cy, cy + 5, cy + RY, g.pack([250, 252, 255]));
+      const wht = g.pack([255, 255, 255]);
+      g.disc(cx, cy + 3, 3, wht); g.disc(cx, cy - 2, 2, wht);
+      g.px(cx - 1, cy - 3, g.pack([30, 30, 30])); g.px(cx + 1, cy - 3, g.pack([30, 30, 30])); g.px(cx + 2, cy - 2, g.pack([240, 130, 40]));
+      for (let k = 0; k < 14; k++) {
+        const x = cx - RX + ((k * 7.3 + Math.sin(t + k) * 1.5) % (RX * 2)), y = cy - RY + ((t * 4 + k * 3.1) % (RY * 2));
+        g.px(Math.round(x), Math.round(y), wht);
+      }
+    },
+    shark(cx, cy, t) {
+      sea(cx, cy, t, 2);
+      spr('raft', cx - 2, cy - 2 + (Math.sin(t * 4) > 0 ? 0 : 1));
+      const a = t * 2.2, x = cx + Math.cos(a) * 10;
+      spr('fin', x - 2, cy + 2 - 3 + (Math.sin(a) < 0 ? 1 : 0), Math.sin(a) > 0);
+    },
   };
   function drawDream(d, env) {
     const amb = g.ambient;
     g.ambient = [1, 1, 1]; // dreams glow
-    const a = Math.max(0, Math.min(1, d.t / 0.6, (d.life - d.t) / 0.8));
-    const x = Math.round(d.x + 7), y = Math.round(d.y - 12 - Math.min(1, d.t) * 2), c = [236, 240, 250];
-    g.blend(d.x + 1, d.y - 2, c, 0.8 * a); g.blend(d.x + 3, d.y - 5, c, 0.85 * a); g.blend(d.x + 4, d.y - 5, c, 0.85 * a);
-    for (let dy = -5; dy <= 5; dy++) for (let dx = -9; dx <= 9; dx++) if ((dx * dx) / 81 + (dy * dy) / 25 <= 1) g.blend(x + dx, y + dy, c, 0.88 * a);
-    if (a > 0.5) {
-      if (d.k === 'fish') CW.fish.draw({ id: 'snapper', len: 7 }, x, y, false);
-      else if (d.k === 'coconut') CW.food.icon('coconut', x - 2, y - 1);
-      else { const s = DREAM_SPR[d.k]; if (s) g.sprite(s.rows, x - Math.floor(s.rows[0].length / 2), y - Math.floor(s.rows.length / 2), s.pal); }
+    const a = Math.max(0, Math.min(1, d.t / 0.8, (d.life - d.t) / 1));
+    const cx = Math.round(Math.max(RX + 4, Math.min(g.W - RX - 4, d.x + 16))), cy = Math.round(Math.max(RY + 6, d.y - 17 - Math.min(1, d.t) * 2));
+    const c = [238, 240, 252];
+    // Little bubbles rising from his head, then the cloud.
+    g.blend(d.x + 1, d.y - 2, c, 0.85 * a); g.blend(d.x + 3, d.y - 4, c, 0.85 * a); g.blend(d.x + 4, d.y - 4, c, 0.85 * a);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.blend(d.x + 6 + dx, d.y - 7 + dy, c, 0.85 * a);
+    const puffs = [[-11, -8, 5], [0, -10, 6], [11, -8, 5], [-16, 1, 4], [16, 1, 4], [-8, 9, 4], [7, 9, 4], [0, 0, 0]];
+    for (let y = cy - RY - 7; y <= cy + RY + 6; y++) for (let x = cx - RX - 6; x <= cx + RX + 6; x++) {
+      let inside = ((x - cx) * (x - cx)) / ((RX + 2) * (RX + 2)) + ((y - cy) * (y - cy)) / ((RY + 2) * (RY + 2)) <= 1;
+      for (const [px, py, r] of puffs) if (!inside && r && (x - cx - px) * (x - cx - px) + (y - cy - py) * (y - cy - py) <= r * r) inside = true;
+      if (inside) g.blend(x, y, c, 0.92 * a);
+    }
+    if (a > 0.55) {
+      const px0 = g.px;
+      g.px = (x, y, p) => { if (((x - cx) * (x - cx)) / (RX * RX) + ((y - cy) * (y - cy)) / (RY * RY) <= 1) px0(x, y, p); };
+      try {
+        // A soft dreamy sky behind every scene.
+        for (let y = cy - RY; y <= cy + RY; y++) { const col = g.pack(g.mix([206, 214, 252], [244, 228, 248], (y - cy + RY) / (2 * RY))); for (let x = cx - RX; x <= cx + RX; x++) g.px(x, y, col); }
+        (SCENES[d.k] || SCENES.home)(cx, cy, d.t, d);
+      } finally { g.px = px0; }
     }
     g.ambient = amb;
   }
-  // Sprite palettes above are plain colours; g.sprite wants packed ones.
-  for (const k in DREAM_SPR) for (const c in DREAM_SPR[k].pal) DREAM_SPR[k].pal[c] = g.pack(DREAM_SPR[k].pal[c]);
+  // Start a dream above (x, y). Not the same one twice in a row.
+  N.dreamAt = function (x, y, kind) {
+    let k = kind;
+    if (!k) {
+      const kinds = ['rescue', 'feast', 'bigfish', 'home', 'flying', 'treasure'];
+      if (homes().length) kinds.push('pet', 'pet');
+      const m = CW.env.now.getMonth();
+      if (m === 11 || m <= 1) kinds.push('snow');
+      const opts = kinds.filter((x) => x !== N.lastKind);
+      k = pick(opts.length ? opts : kinds);
+    }
+    const d = { k, x, y, t: 0, life: kind === 'shark' ? 4.5 : 9.5 };
+    if (k === 'pet') d.pet = pick(homes());
+    N.dream = d;
+    N.lastKind = k;
+    N.lastDreamS = nowS();
+    if (k !== 'shark') N.lastDream = k === 'pet' ? 'pet:' + d.pet : k;
+    return k;
+  };
 
   // ---- the fire -------------------------------------------------------------------------------
   // Fuel: off his salvage pile when there is plenty of driftwood, else twigs from under the palm.
@@ -133,7 +268,7 @@
       yield* hold('warm', rnd(4, 7));
     } finally { delete B.props.drill; if (guy.prop === 'twig' || guy.prop === 'salvage') guy.prop = null; guy.salvageId = null; }
   };
-  B.addCalm('lightfire', 3, (e) => (!W().fire.lit && e.dark > 0.35 && e.storm < 0.6 && B.part(e) !== 'sleep' ? 60 : 0), 1);
+  B.addCalm('lightfire', 3, (e) => (!W().fire.lit && e.dark > 0.35 && e.storm < 0.6 && !(e.rain > 0.1) && B.part(e) !== 'sleep' ? 60 : 0), 1);
 
   // More wood on a fire that burns low; in the morning, blowing the banked embers back to life.
   A.stoke = function* () {
@@ -161,7 +296,7 @@
       if (!p) continue;
       if (p.home) homes_.push(petName(k)); else if (p.trust >= PL.KINDS[k].need) friendsOnly.push(petName(k));
     }
-    return { entries: CW.journal.today(), beard: env.beard, smallIsland: W().R < 70, junk: W().junk.filter((j) => !j.burn).length, homes: homes_, friendsOnly, moon: env.moonPhase, rainy: env.storm > 0.3 };
+    return { entries: CW.journal.today(), beard: env.beard, smallIsland: W().R < 70, junk: W().junk.filter((j) => !j.burn).length, homes: homes_, friendsOnly, moon: env.moonPhase, rainy: env.storm > 0.3 || env.rain > 0.2 || CW.journal.has('weather', (e) => !!(e.d && e.d.rain)) };
   }
   function* writeLog(short) {
     const guy = G(), w = W(), st = S();
@@ -204,23 +339,20 @@
     if (bed === 'hut') { const p = bedPos(); sfx(text, p.x, p.y - 8, life || 1.8, true); } else say(text, life || 1.8);
   }
   function dreamNow() {
-    const kinds = ['fish', 'ship', 'bread', 'heart', 'home', 'coconut'];
-    if (homes().length) kinds.push('pet');
-    if (S().finds && S().finds.chest) kinds.push('treasure');
     const p = bedPos();
     if (Math.random() < 0.3) {
       sfx(pick(['...MORE COCONUTS...', '...NOT THE BOOT...', '...FIVE MORE MINUTES...', '...MOM?...', '...BREAD...', '...SHIP AHOY...', '...BIG ONE...']), p.x, p.y - 8, 3, true);
       return;
     }
-    const k = pick(kinds);
-    N.dream = { k, x: p.x, y: p.y, t: 0, life: 6 };
-    N.lastDream = k;
+    N.dreamAt(p.x, p.y);
   }
   // Lie down and sleep until still() says otherwise. He stays in bed afterwards (getUp gets him out).
   function* lieDown(still) {
     const guy = G(), w = W(), st = S();
-    let dreamAt = nowS() + rnd(300, 1200);
-    const flavour = () => { if (nowS() > dreamAt) { dreamAt = nowS() + rnd(600, 2400); dreamNow(); } };
+    // A couple of dreams a night: the first after 30–75 minutes, then every 1.5–2.5 hours,
+    // counted from the last one, so getting up and lying down again does not bring them sooner.
+    let dreamAt = Math.max(nowS() + rnd(1800, 4500), (N.lastDreamS || 0) + rnd(5400, 9000));
+    const flavour = () => { if (nowS() > dreamAt) { dreamAt = nowS() + rnd(5400, 9000); N.lastDreamS = nowS(); dreamNow(); } };
     if (bed === 'up' && st.hutUsable()) {
       const h = st.sites.hut;
       yield* walkTo(() => st.sites.hut.x, { speed: 14 });
@@ -400,7 +532,7 @@
     } },
     nightmare: { w: () => 1.2, run: function* (t0) {
       const guy = G(), p = bedPos();
-      N.dream = { k: 'shark', x: p.x, y: p.y, t: 0, life: 4 };
+      N.dreamAt(p.x, p.y, 'shark');
       yield* awakeInBed(3.6, null);
       if (bed !== 'hut') { guy.hop = 2; }
       sayInBed('!', 1);
@@ -502,7 +634,8 @@
     say(pick(['YAAAWN', 'BEDTIME', 'ZZZ...']), 1.6);
     yield* hold('stand', 1.6, null, { a1s: 150, a1e: 150, head: -12 });
   }
-  const DREAMT = { fish: 'a fish as big as the island', ship: 'a ship that stopped for me', bread: 'fresh bread. Warm, with butter', heart: 'home', home: 'my old bed', coconut: 'coconuts. Even in my sleep', treasure: 'a mountain of gold coins' };
+  const DREAMT = { rescue: 'a ship that stopped for me. They had biscuits', feast: 'a feast. Roast chicken, cake, the lot', bigfish: 'a fish as big as the island', home: 'home. The kettle was on', flying: 'flying. I just flapped my arms and off I went', treasure: 'a mountain of gold coins', snow: 'snow. Real snow, and a snowman' };
+  N.dreamText = (d) => (String(d).startsWith('pet:') ? petName(d.slice(4)) : DREAMT[d] || 'nothing at all');
   function* morning() {
     const guy = G();
     const wasHut = bed === 'hut';
@@ -519,7 +652,7 @@
       if (k === 'bird' && Math.random() < 0.5) PT().say('MORNING!', 1.4, 0.3);
     }
     const d = N.lastDream;
-    if (d && Math.random() < 0.35) JW('night', 'Dreamt about ' + (d === 'pet' && homes().length ? petName(pick(homes())) : DREAMT[d] || 'nothing at all') + '.', { ev: 'dream' });
+    if (d && Math.random() < 0.35) JW('night', 'Dreamt about ' + N.dreamText(d) + '.', { ev: 'dream' });
     N.lastDream = null;
     yield* hold('stand', 0.6);
   }

@@ -143,7 +143,9 @@ CW.journalLogic = (function () {
     const out = [];
     const fish = of('fish').filter((e) => e.d && e.d.id && !['boot', 'serpent', 'golden', 'puffer'].includes(e.d.id));
     const big = fish.slice().sort((a, b) => b.d.kg - a.d.kg)[0];
-    const finds = of('find'), salv = of('salvage'), pets = of('pet'), nights = of('night'), storm = of('weather').length > 0;
+    const finds = of('find'), salv = of('salvage'), pets = of('pet');
+    const nights = of('night').filter((e) => !(e.d && e.d.ev === 'dream'));
+    const weather = of('weather'), storm = weather.some((e) => !(e.d && e.d.rain)), rain = weather.find((e) => e.d && e.d.rain);
 
     // The day, in one line: the most remarkable thing first.
     if (of('fish').some((e) => e.d && e.d.id === 'serpent')) out.push('I still cannot stop shaking. That thing was as long as the island.');
@@ -151,6 +153,8 @@ CW.journalLogic = (function () {
     else if (pets.some((e) => e.d && e.d.ev === 'friend')) out.push(pick(['I made a friend today. A real one.', 'Someone trusts me on this island now. Good feeling.']));
     else if (pets.some((e) => e.d && e.d.ev === 'home')) out.push(pick(['Built a little home today. Not for me, but it felt like it.', 'The new house looks good. I think it likes it.']));
     else if (storm) out.push(pick(['The sky was angry today. Something out there must be working very hard.', 'What a storm. The palm bent all the way over and held on. Me too.']));
+    else if (rain && rain.d.bow) out.push(pick(['Saw a rainbow today. Made me smile all afternoon.', 'A rainbow, right over the sea. Nobody to show it to.']));
+    else if (rain) out.push(pick(['It rained today. The island smells fresh.', 'Rain today. The palms loved it.']));
     else if (big && big.d.kg >= 8) out.push(`The ${lower(big.d.name)} fought like mad. My arms still hurt.`);
     else if (fish.length >= 3) out.push(pick(['Good day for fishing.', 'The fish were hungry today. So was I.', `${fish.length} fish today. Not bad at all.`]));
     else if (fish.length === 0 && of('fish').length === 0) out.push(pick(['Not one bite today.', 'No fish today. Coconuts again.', 'Quiet day.']));

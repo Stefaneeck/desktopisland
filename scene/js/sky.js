@@ -3,7 +3,11 @@ window.CW = window.CW || {};
 CW.sky = (function () {
   const g = CW.gfx;
   const sky = { cache: null, key: '', clouds: [], stars: [], drops: [], bolt: null, flash: 0, shooters: [], shootRate: 0, shotCount: 0 };
-  const starVis = (env) => Math.min(1, Math.max(0, (-env.sun.alt - 4) / 8)) * (1 - env.storm);
+  // How grey the sky is: the CPU storm, or a rain shower.
+  const grey = (env) => (env.overcast != null ? env.overcast : env.storm);
+  const starVis = (env) => Math.min(1, Math.max(0, (-env.sun.alt - 4) / 8)) * (1 - grey(env));
+  // How hard it rains: the storm, or a shower (lighter).
+  const rainK = (env) => Math.max(env.storm, (env.rain || 0) * 0.55);
 
   // A shooting star: now and then at night, more often while he is stargazing.
   sky.shoot = function () {
@@ -87,7 +91,7 @@ CW.sky = (function () {
     const W = g.W, H = g.H, hy = CW.world.horizonY;
     if (!sky.cache || sky.cache.length !== W * H) sky.cache = new Uint32Array(W * H);
     let [top, bot] = skyColors(env.sun.alt);
-    const st = env.storm;
+    const st = grey(env);
     if (st > 0) { top = g.mix(top, g.scale([70, 74, 86], env.lightK), st * 0.85); bot = g.mix(bot, g.scale([110, 114, 122], env.lightK), st * 0.85); }
     const sunX = env.sunX, sunY = env.sunY;
     const glowK = Math.max(0, 1 - Math.abs(env.sun.alt - 1) / 9) * (1 - st);
@@ -119,7 +123,7 @@ CW.sky = (function () {
   }
 
   sky.update = function (dt, env) {
-    const key = [Math.round(env.sun.alt * 3), Math.round(env.storm * 30), g.W, g.H, Math.round(env.sunX / 3)].join(',');
+    const key = [Math.round(env.sun.alt * 3), Math.round(grey(env) * 30), g.W, g.H, Math.round(env.sunX / 3)].join(',');
     if (key !== sky.key) { rebuild(env); sky.key = key; }
     const wind = env.wind;
     for (const c of sky.clouds) {
@@ -141,7 +145,7 @@ CW.sky = (function () {
     }
     if (sky.bolt && (sky.bolt.life -= dt) <= 0) sky.bolt = null;
     // Rain.
-    const n = Math.floor(env.storm * sky.drops.length);
+    const n = Math.floor(rainK(env) * sky.drops.length);
     for (let i = 0; i < n; i++) {
       const d = sky.drops[i];
       d.y += 230 * d.v * dt;
@@ -155,7 +159,7 @@ CW.sky = (function () {
     g.buf.set(sky.cache);
     const hy = CW.world.horizonY;
     // Stars.
-    const vis = Math.min(1, Math.max(0, (-env.sun.alt - 4) / 8)) * (1 - env.storm);
+    const vis = starVis(env);
     if (vis > 0) {
       for (const s of sky.stars) {
         const a = vis * s.b * (0.65 + 0.35 * Math.sin(env.t * (1.3 + s.b) + s.ph));
@@ -178,17 +182,35 @@ CW.sky = (function () {
         const d = dx * dx + dy * dy;
         const y = Math.round(env.sunY) + dy;
         if (y >= hy || d > r * r + r * 0.8) continue;
-        g.blend(Math.round(env.sunX) + dx, y, d > (r - 1) * (r - 1) ? g.mix(core, [255, 120, 60], 0.3) : core, 1 - env.storm * 0.85);
+        g.blend(Math.round(env.sunX) + dx, y, d > (r - 1) * (r - 1) ? g.mix(core, [255, 120, 60], 0.3) : core, 1 - grey(env) * 0.85);
       }
     }
+    // A rainbow opposite the sun, for a few minutes after a shower, when the sun is out and not too high.
+    const ra = env.rainAfter;
+    if (ra != null && ra < 12 && env.sun.alt > 2 && env.sun.alt < 40 && env.storm < 0.2) drawRainbow(env, Math.min(1, ra / 1.5) * (1 - ra / 12));
     drawClouds(env, false);
   };
+
+  const BOW = [[226, 64, 60], [244, 150, 56], [246, 226, 90], [96, 196, 96], [80, 136, 228], [132, 86, 200]];
+  function drawRainbow(env, k) {
+    const hy = CW.world.horizonY, K = (hy - 10) / 65;
+    const cx = env.sunX < g.W / 2 ? g.W * 0.7 : g.W * 0.3, cy = hy + env.sun.alt * K, R = 42 * K;
+    const x0 = Math.max(0, Math.floor(cx - R - 2)), x1 = Math.min(g.W - 1, Math.ceil(cx + R + 2));
+    const y0 = Math.max(0, Math.floor(cy - R - 2));
+    for (let y = y0; y < hy; y++) {
+      const fade = Math.min(1, (hy - y) / 24); // thins out toward the horizon
+      for (let x = x0; x <= x1; x++) {
+        const b = Math.floor(R - Math.hypot(x - cx, y - cy));
+        if (b >= 0 && b < BOW.length) g.blend(x, y, BOW[b], 0.34 * k * fade);
+      }
+    }
+  }
 
   function drawMoon(env, starVis) {
     const r = 5, cx = Math.round(env.moonX), cy = Math.round(env.moonY);
     const p = env.moonPhase, k = Math.cos(2 * Math.PI * p);
     const dayFade = 0.35 + 0.65 * Math.min(1, Math.max(0, (-env.sun.alt + 2) / 8));
-    const a = dayFade * (1 - env.storm * 0.9);
+    const a = dayFade * (1 - grey(env) * 0.9);
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (dx * dx + dy * dy > r * r + r * 0.6) continue;
       if (cy + dy >= CW.world.horizonY) continue;
@@ -201,7 +223,7 @@ CW.sky = (function () {
   }
 
   function drawClouds(env, front) {
-    const st = env.storm;
+    const st = grey(env);
     const nNormal = 2 + Math.round(env.wind * 3);
     let base = g.mix([250, 250, 252], [255, 196, 168], Math.max(0, 1 - Math.abs(env.sun.alt - 2) / 8));
     base = g.mul(base, env.light);
@@ -218,12 +240,22 @@ CW.sky = (function () {
 
   // In front of everything: rain, bolt, flash.
   sky.drawWeather = function (env) {
-    const n = Math.floor(env.storm * sky.drops.length);
+    const n = Math.floor(rainK(env) * sky.drops.length);
     const c = g.scale([180, 190, 210], Math.max(0.5, env.lightK));
     const slant = 0.25 + env.wind * 0.35;
     for (let i = 0; i < n; i++) {
       const d = sky.drops[i];
       for (let k = 0; k < 4; k++) g.blend(d.x - k * slant, d.y - k, c, 0.55 - k * 0.1);
+    }
+    // Splashes on the sand and rings on the sea.
+    if (n > 0) {
+      const w = CW.world, m = Math.round(rainK(env) * 14);
+      for (let i = 0; i < m; i++) {
+        const x = Math.round(w.cx + (Math.random() * 2 - 1) * w.visHalf);
+        g.blend(x, Math.round(w.top(x)) - 1, c, 0.6);
+        const sx = Math.random() * g.W, sy = w.wl + 3 + Math.random() * (g.H - w.wl - 3);
+        g.blend(sx, sy, c, 0.35); g.blend(sx + 1, sy, c, 0.25); g.blend(sx - 1, sy, c, 0.25);
+      }
     }
     if (sky.bolt) {
       const p = sky.bolt.pts;

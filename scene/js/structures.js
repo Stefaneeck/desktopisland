@@ -97,7 +97,7 @@ CW.structures = (function () {
   };
   S.markAte = (id) => { S.ate[id] = CW.env.now.getTime() / 1000; S.save(); };
 
-  // Previews: ?proj=hut:7,garden:5,raft:5,lookout:2,basket:3,paint:2,shells:5,marks:9,tries:1,trophy:swordfish.moonfish,doodle:SOS.heart
+  // Previews: ?proj=hut:7,garden:5,raft:5,lookout:2,basket:3,shells:5,marks:9,tries:1,trophy:swordfish.moonfish,doodle:SOS.heart
   function applyParam(spec) {
     const s = S.st, F = CW.fishLogic;
     for (const part of spec.split(',')) {
@@ -105,7 +105,6 @@ CW.structures = (function () {
       const n = Math.max(0, parseInt(v, 10) || 0);
       if (k in PL.STAGES) s.st[k] = Math.min(PL.STAGES[k], n);
       else if (k === 'basket') S.basket = Array.from({ length: Math.min(4, n) }, (_, i) => F.roll({ force: ['mackerel', 'bream', 'snapper', 'sardine'][i % 4] }));
-      else if (k === 'paint') s.paintings = n;
       else if (k === 'shells') s.shells = n;
       else if (k === 'marks') s.marks = n;
       else if (k === 'tries') s.raftTries = n;
@@ -232,9 +231,9 @@ CW.structures = (function () {
     h.eave = h.floor - 22; h.ridge = h.eave - 12; h.deck = h.ridge - 6;
     h.winX = h.x1 - 5; h.winY = h.eave + 7;
     S.doorOpen = Math.max(0, S.doorOpen - dt);
-    // Rain fills a coconut shell: one portion of fresh water per two minutes of storm.
+    // Rain fills a coconut shell: one portion of fresh water per two minutes of storm or a good shower.
     const env = CW.env;
-    if (S.st && env.storm > 0.4 && (S.pantry.water | 0) < CW.foodLogic.MAX) {
+    if (S.st && (env.storm > 0.4 || env.rain > 0.4) && (S.pantry.water | 0) < CW.foodLogic.MAX) {
       S.rainT += dt;
       if (S.rainT > 120) { S.rainT = 0; S.gather('water', 1); }
     }
@@ -301,14 +300,6 @@ CW.structures = (function () {
       for (let x = x0 + 1; x <= x1 - 1; x++) for (let y = eave + 1; y < fl; y++) {
         const door = x >= c - 4 && x <= c + 3 && y >= fl - 19;
         g.px(x, y, door ? P.dark : y === eave + 5 || y === fl - 6 ? P.rope : x % 3 === 0 ? P.wallDk : P.wall);
-      }
-      // Paintings he made.
-      const spots = [x0 + 3, x0 + 8, c + 5];
-      const art = [[[110, 172, 232], [40, 100, 160]], [[252, 152, 84], [64, 60, 120]], [[120, 190, 120], [232, 204, 130]]];
-      for (let i = 0; i < Math.min(3, S.st.paintings); i++) {
-        const px = spots[i], py = eave + 8;
-        g.rect(px, py, 4, 4, P.frame);
-        g.rect(px + 1, py + 1, 2, 1, g.lit(art[i][0])); g.rect(px + 1, py + 2, 2, 1, g.lit(art[i][1]));
       }
     }
     // Frame.

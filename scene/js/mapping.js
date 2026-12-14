@@ -36,6 +36,32 @@ CW.map = (function () {
     return { wind: r(clamp((cpu - 0.15) / 0.55)), storm: r(clamp((cpu - 0.75) / 0.2)) };
   }
 
+  // A passing rain shower now and then, apart from the CPU weather. Decided by the date, so every restart
+  // agrees: about one day in ten has one shower of 20–50 minutes, starting between 07:00 and 21:00.
+  const SHOWER_DAYS = 0.1;
+  function hash01(n) {
+    n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16;
+    return (n >>> 0) / 4294967296;
+  }
+  // Today's shower {start, end, peak 0.5..0.95}, or null.
+  function shower(date) {
+    const day = date.getFullYear() * 400 + date.getMonth() * 32 + date.getDate();
+    if (hash01(day * 8 + 1) >= SHOWER_DAYS) return null;
+    const startMin = Math.round((7 + hash01(day * 8 + 2) * 14) * 60);
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, startMin);
+    const len = Math.round(20 + hash01(day * 8 + 3) * 30);
+    return { start, end: new Date(start.getTime() + len * 60000), peak: Math.round((0.5 + hash01(day * 8 + 4) * 0.45) * 100) / 100 };
+  }
+  // -> {rain 0..1 (eases in over 5 minutes, out over 6), after: minutes since today's shower ended, else null}
+  function rainAt(date) {
+    const s = shower(date);
+    if (!s) return { rain: 0, after: null };
+    const t = (date - s.start) / 60000, len = (s.end - s.start) / 60000;
+    if (t < 0) return { rain: 0, after: null };
+    if (t >= len) return { rain: 0, after: t - len };
+    return { rain: Math.round(s.peak * Math.max(0, Math.min(1, t / 5, (len - t) / 6)) * 1000) / 1000, after: null };
+  }
+
   // Position of a body on the ecliptic (sun, or the moon approximated as sun + elongation).
   function skyPos(date, lat, lon, eclOffsetDeg) {
     const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0;
@@ -106,5 +132,5 @@ CW.map = (function () {
     };
   }
 
-  return { clamp, islandRadius, beardStage, junkCount, weather, skyPos, sun, moon, moonPhase, tide, dayPart, daySun, season, inRange };
+  return { clamp, islandRadius, beardStage, junkCount, weather, shower, rainAt, skyPos, sun, moon, moonPhase, tide, dayPart, daySun, season, inRange };
 })();

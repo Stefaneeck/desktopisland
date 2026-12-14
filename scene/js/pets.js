@@ -52,8 +52,8 @@ CW.petLogic = (function () {
   // How close he can come before it shies away (px).
   const reach = (kind, trust) => { const need = KINDS[kind].need; return trust >= need ? 0 : Math.round(30 * (1 - trust / need)); };
 
-  // Birds and fish come by day, the turtle also at dusk; nobody in rough weather.
-  const canVisit = (kind, e) => e.storm < 0.25 && (kind === 'turtle' ? e.dark < 0.6 : e.dark < 0.35);
+  // Birds and fish come by day, the turtle also at dusk; nobody in rough weather or rain.
+  const canVisit = (kind, e) => e.storm < 0.25 && !(e.rain > 0.2) && (kind === 'turtle' ? e.dark < 0.6 : e.dark < 0.35);
 
   // Whose visit is due: the one that has waited longest. Pets with a home live here and do not visit.
   function due(st, now, e) {

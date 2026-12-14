@@ -47,6 +47,10 @@ CW.main = (function () {
     env.tide = M.tide(now);
     const wx = M.weather(st.cpuEma);
     env.wind = wx.wind; env.storm = wx.storm;
+    // Now and then a rain shower (mapping.js); rainAfter = minutes since it stopped (for the rainbow).
+    const sh = st.rainForce != null || st.rainbow ? { rain: st.rainForce || 0, after: st.rainbow ? 1.5 : null } : M.rainAt(now);
+    env.rain = sh.rain; env.rainAfter = sh.after;
+    env.overcast = Math.max(env.storm, env.rain * 0.65);
     env.dayPart = M.dayPart(now, env.sun.alt, cfg, dn ? env.wakeH : null);
     env.season = M.season(now);
     env.beard = M.beardStage(st.current.uptimeDays);
@@ -60,7 +64,8 @@ CW.main = (function () {
     else if (a >= -6) L = g.mix(TWI, GOLD, (a + 6) / 6);
     else if (a >= -12) L = g.mix(NIGHT, TWI, (a + 12) / 6);
     else L = NIGHT;
-    if (env.storm > 0) L = g.mul(L, g.mix([1, 1, 1], [0.62, 0.64, 0.72], env.storm));
+    const oc = Math.max(env.storm, env.rain * 0.55);
+    if (oc > 0) L = g.mul(L, g.mix([1, 1, 1], [0.62, 0.64, 0.72], oc));
     env.light = L;
     env.lightK = (L[0] + L[1] + L[2]) / 3;
     env.dark = Math.max(0, Math.min(1, (-a - 2) / 10));
@@ -122,7 +127,7 @@ CW.main = (function () {
       const S = CW.structures, ps = S.st;
       const proj = ps ? `${CW.projLogic.current(ps)} ${JSON.stringify(ps.st)} work ${ps.budget.toFixed(1)}h` : '-';
       const pan = Object.entries(S.pantryView()).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ');
-      if (el) el.textContent = `${env.now.toLocaleTimeString()}  sun ${env.sun.alt.toFixed(1)}°  ${env.dayPart}  doing: ${CW.brain.cur ? CW.brain.cur.name : '-'}\nwind ${env.wind.toFixed(2)} storm ${env.storm.toFixed(2)} tide ${env.tide.toFixed(2)}  island R ${CW.world.R.toFixed(0)}  junk ${env.junkTarget}  beard ${env.beard}\nproject ${proj}\npantry ${pan || '-'}  basket ${S.basket.length}  fish seen ${Object.keys(S.fishLog).length}`;
+      if (el) el.textContent = `${env.now.toLocaleTimeString()}  sun ${env.sun.alt.toFixed(1)}°  ${env.dayPart}  doing: ${CW.brain.cur ? CW.brain.cur.name : '-'}\nwind ${env.wind.toFixed(2)} storm ${env.storm.toFixed(2)} rain ${(env.rain || 0).toFixed(2)} tide ${env.tide.toFixed(2)}  island R ${CW.world.R.toFixed(0)}  junk ${env.junkTarget}  beard ${env.beard}\nproject ${proj}\npantry ${pan || '-'}  basket ${S.basket.length}  fish seen ${Object.keys(S.fishLog).length}`;
     }
   }
 

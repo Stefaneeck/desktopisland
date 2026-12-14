@@ -666,7 +666,7 @@ CW.brain = (function () {
 
   function* sleepHere(stillAsleep, nap) {
     const guy = G(), w = W();
-    if (!nap && S().hutUsable()) {
+    if ((!nap || CW.env.rain > 0.25) && S().hutUsable()) {
       yield* intoHut(stillAsleep, true);
       yield* hold('stand', 0.8, null, { head: -6 });
       yield* hold('cheer', 1.4, null, { lean: -8 });
@@ -684,18 +684,29 @@ CW.brain = (function () {
       guy.face = side;
     }
     guy.setPose('lie'); guy.eyesClosed = true;
-    let z = 0;
+    // Preview: ?dream=feast shows that dream a few seconds into a nap.
+    const fd = (CW.stats.q && CW.stats.q.get('dream')) || undefined;
+    let z = 0, dreamT = nap && (fd || Math.random() < 0.45) ? (fd ? 4 : rnd(40, 150)) : Infinity, dreamt = null;
     try {
       yield* wait(1e9, (t) => {
         if (w.hammock) guy.bed = w.hammock.bedY || w.hammock.bed; else guy.bed = null;
         if (t > z) { z = t + 1.6; const J = guy.joints(); FX().zzz(J.head[0] + 1, J.head[1] - 4); }
+        // Now and then a nap brings a dream (one at most).
+        if (t > dreamT && CW.nights) { dreamT = Infinity; const J = guy.joints(); dreamt = CW.nights.dreamAt(J.head[0], J.head[1] - 4, fd); }
         return stillAsleep();
       });
     } finally { guy.eyesClosed = false; }
+    const N = CW.nights;
+    if (N && N.dream && dreamt) N.dream.life = Math.min(N.dream.life, N.dream.t + 0.8); // you're back: it fades
     // Wake up.
     yield* hold('lie', 0.8);
     guy.bed = null;
     yield* hold('sit', 1.2, null, { head: -6 });
+    if (dreamt && N) {
+      if (Math.random() < 0.6) say(pick(['WHAT A DREAM', 'WHERE AM I', 'AW. JUST A DREAM']), 1.8);
+      if (Math.random() < 0.3) JW('dream', 'Dozed off ' + (w.hammock ? 'in the hammock' : 'in the sand') + ' and dreamt about ' + N.dreamText(N.lastDream) + '.', { ev: 'dream', k: dreamt });
+      N.lastDream = null;
+    }
     yield* hold('cheer', 1.4, null, { lean: -8 });
   }
 
@@ -716,7 +727,7 @@ CW.brain = (function () {
 
   A.storm = function* () {
     const guy = G(), w = W();
-    if (!CW.journal.has('weather')) JW('weather', S().hutUsable() ? 'A storm rolled in. Sat it out in the hut, listening to the rain.' : 'A storm rolled in. Nowhere to hide. Soaked to the bone.');
+    if (!CW.journal.has('weather', (x) => !(x.d && x.d.rain))) JW('weather', S().hutUsable() ? 'A storm rolled in. Sat it out in the hut, listening to the rain.' : 'A storm rolled in. Nowhere to hide. Soaked to the bone.');
     if (S().hutUsable()) {
       // Sit it out in the hut.
       yield* intoHut(() => CW.env.storm > 0.3, false);
@@ -734,6 +745,86 @@ CW.brain = (function () {
     yield* hold('stand', 1, () => { guy.jitter = 1.5; });
     guy.jitter = 0;
     say('PHEW', 1.5);
+  };
+
+  // A passing shower (not the CPU storm): something to do in the rain until it stops, then maybe a rainbow.
+  A.rainy = function* () {
+    const guy = G(), w = W(), st = S();
+    const raining = () => CW.env.rain > 0.12;
+    say(pick(['RAIN!', 'HERE IT COMES', 'DRIP DROP', 'OH. RAIN']), 1.6);
+    yield* hold('stand', 1.4, null, { head: -16 });
+    const did = [];
+    let last = null;
+    while (raining()) {
+      const opts = ['leaf', 'catch', 'shower'];
+      if (st.hutUsable()) opts.push('hut', 'hut');
+      const k = pick(opts.filter((o) => o !== last));
+      last = k;
+      if (!did.includes(k)) did.push(k);
+      const until = CW.env.t + rnd(60, 180);
+      const still = () => raining() && CW.env.t < until;
+      if (k === 'hut') {
+        // Listen to it on the roof.
+        const h = st.sites.hut;
+        let next = 0;
+        yield* intoHut(() => {
+          if (CW.env.t > next && CW.nights) { next = CW.env.t + rnd(2.5, 6); CW.nights.sfx(pick(['PLIC', 'PLOC', 'TIK', 'PLIP']), h.x + rnd(-12, 12), h.ridge - 2, 1.4); }
+          return still();
+        }, false);
+        yield* hold('stand', 0.8, null, { head: -16 });
+      } else if (k === 'leaf') {
+        // A big palm leaf for an umbrella.
+        yield* walkTo(() => w.palm.x + 6, { speed: 22 });
+        guy.face = pick([-1, 1]);
+        guy.prop = 'leaf';
+        try {
+          yield* hold('stand', 1e9, () => {
+            guy.target.a1s = 160; guy.target.a1e = 30;
+            if (Math.random() < 0.003) say(pick(['DRIP', 'COSY', 'LA LA', 'NICE AND DRY']), 1.3);
+            return still();
+          });
+        } finally { guy.prop = null; }
+      } else if (k === 'catch') {
+        // Hold a coconut shell up and catch fresh water.
+        yield* walkTo(w.clampX(guy.x + rnd(-24, 24)));
+        guy.prop = 'cup';
+        try {
+          yield* hold('stand', Math.max(5, Math.min(50, until - CW.env.t)), () => { guy.target.a1s = 170; guy.target.a1e = 10; guy.target.head = -14; return raining(); });
+          if (raining()) {
+            st.gather('water', 1);
+            say(pick(['FRESH WATER!', 'GLUG GLUG', 'AAAH']), 1.6);
+            yield* hold('stand', 1.6, (t) => { guy.target.a1s = 120 + Math.sin(t * 4) * 10; guy.target.a1e = 120; guy.target.head = -20; });
+          }
+        } finally { guy.prop = null; }
+        yield* wait(Math.max(0, Math.min(40, until - CW.env.t)), () => still());
+      } else {
+        // A free shower.
+        yield* walkTo(w.clampX(w.cx + rnd(-30, 30)));
+        say(pick(['FREE SHOWER!', 'AAAH', 'BATH TIME']), 1.6);
+        let scrub = 0;
+        yield* hold('stand', 1e9, (t) => {
+          if (t > scrub) scrub = t + rnd(3, 6);
+          if (scrub - t > 1.5) { guy.setPose('scratch'); guy.target.a1e = 150 + Math.sin(t * 14) * 14; }
+          else { guy.setPose('stand'); guy.target.a1s = 165; guy.target.a2s = 165; guy.target.head = -20; }
+          if (Math.random() < 0.002) say(pick(['LA LA', 'BEHIND THE EARS', 'SPLISH']), 1.3);
+          return still();
+        });
+        yield* hold('stand', 1, () => { guy.jitter = 1.5; }); // shake it off
+        guy.jitter = 0;
+      }
+    }
+    const e = CW.env, bow = e.sun.alt > 2 && e.sun.alt < 40 && e.storm < 0.2;
+    if (bow) {
+      yield* wait(4);
+      guy.face = e.sunX < CW.gfx.W / 2 ? 1 : -1;
+      say(pick(['A RAINBOW!', 'LOOK! A RAINBOW', 'OOOH']), 2.2);
+      yield* hold('cheer', 2, null, { head: -18 });
+      yield* hold('stand', 4, null, { head: -18 });
+    } else say(pick(['STOPPED', 'THAT WAS NICE', 'PHEW']), 1.5);
+    if (!CW.journal.has('weather', (x) => !!(x.d && x.d.rain))) {
+      const lines = { hut: 'A rain shower. Sat in the hut and listened to it on the roof.', leaf: 'It rained for a while. Stood under the palm with a big leaf on my head.', catch: 'A rain shower! Caught fresh water in a coconut shell.', shower: 'It rained. Took a shower in it, my first in weeks.' };
+      JW('weather', (lines[did[0]] || 'It rained for a while.') + (bow ? ' Then a rainbow!' : ''), { rain: true, bow });
+    }
   };
 
   A.bonfire = function* () {
@@ -1232,6 +1323,7 @@ CW.brain = (function () {
     ['sleep', 6, (e) => e.dayPart === 'sleep'],
     ['nap', 6, () => CW.stats.current.idleSec >= CW.config.napAfterSec],
     ['fireworks', 5, (e) => e.season.fireworks],
+    ['rainy', 4.5, (e) => e.rain > 0.25 && e.dayPart !== 'sleep'],
     ['meal', 4, (e) => (e.dayPart === 'lunch' || e.dayPart === 'dinner') && !B.meals[e.now.toDateString() + e.dayPart]],
   ];
   // Calm-time choices: {name, prio, weight(env) -> number (0 = not now), recover minutes}.

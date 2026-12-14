@@ -140,6 +140,7 @@ CW.island = (function () {
       const x = Math.round(w.cx + (g.hash(i + 99) * 1.6 - 0.8) * w.visHalf);
       g.px(x, w.groundY(x) + 1, g.lit([236, 204, 200]));
     }
+    drawTrees(env, P);
     CW.structures.drawBack(env);
     drawPalm(env, P);
     CW.structures.drawPalm(env);
@@ -186,17 +187,23 @@ CW.island = (function () {
     CW.structures.drawFront(env);
   };
 
+  // The big palm in the middle: coconuts, the birdhouse and trophies hang on it, lights in December.
   function drawPalm(env, P) {
-    const w = CW.world, t = env.t;
-    const bx = w.palm.x, by = w.palm.y;
-    const Ht = 50;
-    const bend = env.wind * 1.2 + Math.sin(t * (0.8 + env.wind * 2.5)) * (0.12 + env.wind * 0.45) + Math.sin(t * 22) * w.palm.shake * 0.6;
+    const w = CW.world;
+    palmTree(env, P, { x: w.palm.x, y: w.palm.y, Ht: 50, lean: -9, s: 1, shake: w.palm.shake, nuts: Math.min(3, w.coconuts), main: true, ph: 0 });
+  }
+  // FRONDS: [angle in degrees (0 = right, -90 = up), length] for a palm leaning left; mirrored for one leaning right.
+  const FRONDS = [[-172, 22], [-146, 20], [-116, 15], [-72, 15], [-38, 21], [-10, 23], [16, 17], [160, 17]];
+  const BULBS = [[255, 70, 60], [80, 240, 100], [255, 220, 70], [90, 150, 255]];
+  // o: {x, y (base), Ht, lean (px the top leans over; < 0 = left), s (frond size), shake, nuts, main, ph (sway phase)}
+  function palmTree(env, P, o) {
+    const t = env.t, bx = o.x, by = o.y, Ht = o.Ht, lean = o.lean, mirror = lean > 0;
+    const bend = env.wind * 1.2 + Math.sin(t * (0.8 + env.wind * 2.5) + o.ph) * (0.12 + env.wind * 0.45) + Math.sin(t * 22) * (o.shake || 0) * 0.6;
+    const trunkX = (u) => bx + lean * u * u + bend * 7 * u * u * u * (Ht / 50);
     let tx = bx, ty = by;
     for (let i = 0; i <= Ht; i++) {
-      const u = i / Ht;
-      const x = bx - 9 * u * u + bend * 7 * u * u * u;
-      const y = by - i;
-      const wdt = u < 0.25 ? 4 : 3;
+      const u = i / Ht, x = trunkX(u), y = by - i;
+      const wdt = o.main ? (u < 0.25 ? 4 : 3) : u < 0.3 ? 3 : 2;
       const ring = i % 4 === 0;
       for (let k = 0; k < wdt; k++) {
         const c = ring ? P.barkDk : k === wdt - 1 ? P.barkHi : k === 0 ? P.barkDk : P.bark;
@@ -205,40 +212,63 @@ CW.island = (function () {
       tx = x; ty = y;
     }
     const crown = { x: Math.round(tx) + 1, y: ty };
-    isl.crown = crown;
-    isl.trunkAt = (h) => { const u = Math.min(1, h / Ht); return bx - 9 * u * u + bend * 7 * u * u * u; };
-    // Coconuts.
+    if (o.main) {
+      isl.crown = crown;
+      isl.trunkAt = (h) => trunkX(Math.min(1, h / Ht));
+    }
     const nuts = [[-2, 2], [1, 3], [3, 1]];
-    for (let i = 0; i < Math.min(3, w.coconuts); i++) g.disc(crown.x + nuts[i][0], crown.y + nuts[i][1], 1, P.nut);
-    // Fronds.
-    const FRONDS = [[-172, 22], [-146, 20], [-116, 15], [-72, 15], [-38, 21], [-10, 23], [16, 17], [160, 17]];
-    const lights = env.season.lights;
-    const bulbs = [[255, 70, 60], [80, 240, 100], [255, 220, 70], [90, 150, 255]];
-    FRONDS.forEach(([a, L], fi) => {
+    for (let i = 0; i < (o.nuts || 0); i++) g.disc(crown.x + (mirror ? -nuts[i][0] : nuts[i][0]), crown.y + nuts[i][1], 1, P.nut);
+    const lights = o.main && env.season.lights;
+    FRONDS.forEach(([a, L0], fi) => {
+      const L = Math.max(6, Math.round(L0 * o.s));
       const rad = (a * Math.PI) / 180;
-      const dx = Math.cos(rad), dy = Math.sin(rad);
+      const dx = mirror ? -Math.cos(rad) : Math.cos(rad), dy = Math.sin(rad);
       for (let s = 0; s <= L; s++) {
         const u = s / L;
-        const x = crown.x + dx * s + bend * 5 * u * u * (1 + env.wind);
+        const x = crown.x + dx * s + bend * 5 * u * u * (1 + env.wind) * o.s;
         const y = crown.y + dy * s + 0.42 * s * s / L * (1 - env.wind * 0.3);
-        const leaflet = Math.max(1, Math.round((1 - u) * 4));
+        const leaflet = Math.max(1, Math.round((1 - u) * 4 * Math.min(1, o.s + 0.15)));
         g.px(x, y, P.leafDk);
-        for (let k = 1; k <= leaflet; k++) {
-          g.px(x - dx * 0 + (dx > 0 ? -k * 0.4 : k * 0.4), y + k, k === leaflet ? P.leafDk : P.leaf);
-        }
+        for (let k = 1; k <= leaflet; k++) g.px(x + (dx > 0 ? -k * 0.4 : k * 0.4), y + k, k === leaflet ? P.leafDk : P.leaf);
         if (s % 3 === 0) g.px(x, y - 1, P.leafHi);
-        if (lights && s > 3 && s % 5 === 0) {
-          const on = Math.sin(t * 3 + fi * 1.7 + s) > -0.2;
-          if (on) g.px(x, y + leaflet + 1, g.pack(bulbs[(fi + s) % 4]));
-        }
+        if (lights && s > 3 && s % 5 === 0 && Math.sin(t * 3 + fi * 1.7 + s) > -0.2) g.px(x, y + leaflet + 1, g.pack(BULBS[(fi + s) % 4]));
       }
     });
     g.disc(crown.x, crown.y, 1, P.leafDk);
     if (lights) {
       for (let i = 6; i < Ht - 4; i += 6) {
-        const u = i / Ht, x = bx - 9 * u * u + bend * 7 * u * u * u;
-        if (Math.sin(t * 2.5 + i) > -0.3) g.px(Math.round(x) + ((i / 6) % 2 ? 2 : -1), by - i, g.pack(bulbs[(i / 6) % 4]));
+        if (Math.sin(t * 2.5 + i) > -0.3) g.px(Math.round(trunkX(i / Ht)) + ((i / 6) % 2 ? 2 : -1), by - i, g.pack(BULBS[(i / 6) % 4]));
       }
+    }
+  }
+
+  // A round flowering bush (hibiscus), swaying a little in the wind. o: {x, y, r (half-width), h, seed}
+  const FLOWER = [[222, 52, 70], [246, 120, 150], [250, 200, 70]];
+  function drawBush(env, P, o) {
+    const sway = env.wind * 1.2 + Math.sin(env.t * 1.7 + o.seed) * (0.2 + env.wind * 0.5);
+    for (let dx = -o.r; dx <= o.r; dx++) {
+      const q = dx / (o.r + 0.5), top = Math.round(o.h * Math.sqrt(Math.max(0, 1 - q * q)) * (0.85 + 0.15 * g.hash(dx * 31 + o.seed)));
+      for (let j = 0; j <= top; j++) {
+        const lift = j / Math.max(1, o.h);
+        const x = Math.round(o.x + dx + sway * lift * lift), y = o.y - j;
+        const n = g.hash((dx + 40) * 977 + j * 131 + o.seed);
+        const c = j === top ? (n < 0.5 ? P.leafHi : P.leaf) : lift < 0.35 || Math.abs(q) > 0.85 ? (n < 0.7 ? P.leafDk : P.leaf) : n < 0.25 ? P.leafDk : n > 0.85 ? P.leafHi : P.leaf;
+        g.px(x, y, c);
+      }
+    }
+    for (let k = 0; k < 4; k++) { // flowers on the upper half
+      const dx = Math.round((g.hash(o.seed * 7 + k) * 2 - 1) * (o.r - 1)), q = dx / (o.r + 0.5);
+      const top = Math.round(o.h * Math.sqrt(Math.max(0, 1 - q * q)));
+      const j = Math.max(2, top - 1 - Math.floor(g.hash(o.seed * 13 + k) * 3)), lift = j / o.h;
+      const x = Math.round(o.x + dx + sway * lift * lift), c = g.lit(FLOWER[(o.seed + k) % (k === 3 ? 3 : 2)]);
+      g.px(x, o.y - j, c); g.px(x + 1, o.y - j, c);
+    }
+  }
+  // The trees and bushes besides the big palm (world.js decides which fit).
+  function drawTrees(env, P) {
+    for (const tr of CW.world.trees || []) {
+      if (tr.kind === 'palm') palmTree(env, P, tr);
+      else drawBush(env, P, tr);
     }
   }
 

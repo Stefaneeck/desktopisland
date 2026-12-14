@@ -88,3 +88,36 @@ test('seasonal touches', () => {
   assert.ok(map.season(new Date(2026, 6, 15, 12, 0)).shades);
   assert.ok(!map.season(new Date(2026, 6, 15, 12, 0)).santa);
 });
+
+test('a rain shower comes on roughly one day in ten, in the daytime, for 20 to 50 minutes', () => {
+  let days = 0;
+  for (let i = 0; i < 730; i++) {
+    const d = new Date(2026, 0, 1 + i, 12);
+    const s = map.shower(d);
+    if (!s) continue;
+    days++;
+    const startH = s.start.getHours() + s.start.getMinutes() / 60, len = (s.end - s.start) / 60000;
+    assert.ok(startH >= 7 && startH <= 21, 'starts ' + startH);
+    assert.ok(len >= 20 && len <= 50, 'lasts ' + len);
+    assert.ok(s.peak >= 0.5 && s.peak <= 0.95);
+    assert.strictEqual(s.start.getDate(), d.getDate(), 'same day');
+  }
+  assert.ok(days > 40 && days < 110, days + ' shower days in two years');
+});
+
+test('rain eases in and out, and the minutes after it stopped are counted (for the rainbow)', () => {
+  let day = null;
+  for (let i = 0; i < 400 && !day; i++) { const d = new Date(2026, 0, 1 + i, 12); if (map.shower(d)) day = d; }
+  const s = map.shower(day), at = (min) => new Date(s.start.getTime() + min * 60000);
+  const len = (s.end - s.start) / 60000;
+  assert.deepStrictEqual({ ...map.rainAt(at(-1)) }, { rain: 0, after: null });
+  assert.strictEqual(map.rainAt(at(0)).rain, 0);
+  assert.ok(map.rainAt(at(2.5)).rain > 0 && map.rainAt(at(2.5)).rain < s.peak);
+  assert.strictEqual(map.rainAt(at(len / 2)).rain, s.peak);
+  assert.strictEqual(map.rainAt(at(len + 3)).rain, 0);
+  assert.strictEqual(Math.round(map.rainAt(at(len + 3)).after), 3);
+  // A day without a shower stays dry all day.
+  let dry = null;
+  for (let i = 0; i < 40 && !dry; i++) { const d = new Date(2026, 5, 1 + i, 12); if (!map.shower(d)) dry = d; }
+  for (let h = 0; h < 24; h++) assert.strictEqual(map.rainAt(new Date(dry.getFullYear(), dry.getMonth(), dry.getDate(), h, 30)).rain, 0);
+});

@@ -6,7 +6,7 @@ The island reacts to your PC:
 | Your PC | On the island |
 |---|---|
 | Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed at 23:00 and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
-| Free space on C: | Island size. A full disk shrinks it to a speck. |
+| Free space on C: | Island size. A full disk shrinks it to a speck. A roomy island grows a second palm and a flowering bush, a big one a third palm. |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
 | CPU load (smoothed over ~20 s) | Weather: calm when idle, wind and waves when busy, a storm with rain and lightning when the CPU is maxed out. A shark circles when it's rough. |
 | Days since last restart | Beard length. After a restart he shaves it off. |
@@ -30,7 +30,7 @@ He also avoids wandering under icons, so he doesn't get hidden. Positions are re
 
 He builds things over days, in this order, then starts on the raft again:
 
-1. **A hut** (7 stages: driftwood pile, stilts, frame, thatch roof, woven walls and paintings, door and window, lantern). Done in about 2–3 days. Once it stands he sleeps inside and shelters there in storms.
+1. **A hut** (7 stages: driftwood pile, stilts, frame, thatch roof, woven walls, door and window, lantern). Done in about 2–3 days. Once it stands he sleeps inside and shelters there in storms.
 2. **A garden** (tomatoes, corn, pumpkins, a pineapple). He waters it, and harvests when it's ripe; it grows back.
 3. **A raft.** He launches it, and it never ends well: it sinks, a shark chases him back, a wave takes it, or he turns round because he'd miss home. Then he builds another.
 4. **A lookout** on the hut roof, with a ladder and a flag. He watches for ships from up there.
@@ -47,7 +47,7 @@ A pantry fills up as he goes: fish, coconuts from the palm, vegetables from the 
 
 ### Free time
 
-Ukulele by the fire, painting the sky at an easel (good ones go on the hut wall), reading (sometimes he dozes off), flying a kite when it's windy, juggling coconuts, morning yoga or jumping jacks, drawing in the sand, writing a message in a bottle and throwing it out, feeding the gull, collecting shells, stargazing with a telescope (shooting stars!), the spyglass on the lookout, a day count on a tally board. Plus the old ones: sandcastles, a bottle washing up, a ship that never stops, a coconut on the head, sunbathing.
+Ukulele by the fire, reading (sometimes he dozes off), flying a kite when it's windy, juggling coconuts, morning yoga or jumping jacks, drawing in the sand, writing a message in a bottle and throwing it out, feeding the gull, collecting shells, stargazing with a telescope (shooting stars!), the spyglass on the lookout, a day count on a tally board. Plus the old ones: sandcastles, a bottle washing up, a ship that never stops, a coconut on the head, sunbathing.
 
 He doesn't repeat himself: what he did recently waits its turn, the last three things are never picked again straight away, and rituals like the sunset happen once.
 
@@ -94,6 +94,10 @@ Once a pet has a home it stops visiting. Instead he plays with it now and then.
 
 Now and then a few dark fish shadows glide past the island just under the surface, or a small school of silver fish swirls through open water. One group at a time, every few minutes, in daylight and calm weather.
 
+### Rain
+
+A few days a year (about one in ten) a short shower passes over in the daytime: 20 to 50 minutes of grey sky and rain on the sea. He shouts "RAIN!" and then hides in the hut (if it has a roof), stands under the palm with a big leaf on his head, catches rainwater in a coconut shell, or takes a free shower. If the sun is out afterwards a rainbow shows up opposite it. Rain puts out the fire, tops up the rainwater, and the pets stay away until it stops.
+
 ### Day and night
 
 The sun and moon follow your real sky. Where "your sky" is comes from the PC's time zone: about 200 time zones map to a city (Europe/Brussels is Brussels, America/New_York is New York), and anything else falls back to a spot worked out from the UTC offset. No location permission, no network. To pin a place, put `lat` and `lon` in `config.js`. The tray menu shows the place it uses (**Sun and moon over Brussels**).
@@ -104,7 +108,7 @@ The sun and moon follow your real sky. Where "your sky" is comes from the PC's t
 
 - **Fire.** When it gets dark he lights the fire: kindling from the salvage pile (or twigs from under the palm), a fire drill, some blowing, and sometimes a few tries when the wood is damp. He feeds it during the evening. At bedtime he banks it so embers glow through the night; by morning it's out. A heavy storm puts it out.
 - **Bedtime.** He writes in his logbook if he hasn't yet, banks the fire, says good night to his pets and yawns his way into the hut, the hammock or the sand.
-- **In his sleep.** Zzz, the odd thought bubble with a dream (a ship, bread, a fish, a shark...), and some sleep-talk.
+- **In his sleep.** Zzz, some sleep-talk, and two or three dreams a night in a thought bubble: a ship that stops for him, a feast, the fish of his life, home, flying with the gulls, treasure, one of his pets, snow in winter. Now and then a shark chases his raft and he wakes up with a start. He sometimes dreams when he dozes off in the hammock or over his book too ("WHAT A DREAM"), and some mornings a dream goes in the logbook.
 - **Waking up at night.** Most nights something wakes him once or twice: a crab clicking on the beach (he goes to look with a torch), a coconut falling, a splash, a ship's horn (he runs out waving the torch), far-off thunder, a nightmare, the parrot squawking, a sleepless hour by the fire, shooting stars, or a midnight snack. Then back to bed.
 - **Morning.** He gets up about 45 minutes before sunrise, stretches, and says good morning to his pets.
 
@@ -112,7 +116,7 @@ The sun and moon follow your real sky. Where "your sky" is comes from the PC's t
 
 He keeps a logbook. Open it from the tray menu (**Logbook**), by double-clicking the tray icon, or with `Castaway.exe --logbook`. It has four tabs:
 
-- **Diary.** A page per day, newest first: notable catches (a first, a record, a trophy, anything rare) and one running line with the day's other fish ("Fishing today: 25 sardines, 3 mackerel and a squid. About 4 kg in all."), what washed up, pet visits, building work, ships, storms, raft trips, bottles, what woke him at night, and an evening thought.
+- **Diary.** A page per day, newest first: notable catches (a first, a record, a trophy, anything rare) and one running line with the day's other fish ("Fishing today: 25 sardines, 3 mackerel and a squid. About 4 kg in all."), what washed up, pet visits, building work, ships, storms, rain and rainbows, dreams, raft trips, bottles, what woke him at night, and an evening thought.
 - **Catches.** Every species he has caught with how many and the biggest; the ones he hasn't caught yet are grey silhouettes. Below it, the catches worth writing down.
 - **Washed ashore.** His treasures (unknown ones as silhouettes), the salvage pile and the messages in bottles.
 - **Friends.** The parrot, the turtle and the little fish: trust hearts, visits, favourite food, whether they have a home or what it would take.
@@ -141,9 +145,9 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | Parameter | Effect |
   |---|---|
   | `fresh` | ignore the saved state (start a new island) |
-  | `act=painting` | start with this activity (any name on the debug buttons) |
+  | `act=ukulele` | start with this activity (any name on the debug buttons) |
   | `warp=30` | fast-forward 30 scene seconds before the first frame |
-  | `proj=hut:5,garden:3,raft:5,lookout:0,budget:9` | set the project stages; `budget` is banked work hours, so he builds on screen. Also `basket:3`, `paint:2`, `shells:12`, `marks:9` (tally), `tries:2` (raft launches), `trophy:tuna.swordfish`, `doodle:SOS.heart` |
+  | `proj=hut:5,garden:3,raft:5,lookout:0,budget:9` | set the project stages; `budget` is banked work hours, so he builds on screen. Also `basket:3`, `shells:12`, `marks:9` (tally), `tries:2` (raft launches), `trophy:tuna.swordfish`, `doodle:SOS.heart` |
   | `pantry=tomato:2,clams:2,seaweed:1` | stock the pantry (`fish` comes from `basket`, coconuts from the palm) |
   | `fish=golden` | the next bite is this species (`sardine`, `mackerel`, `bream`, `snapper`, `tuna`, `puffer`, `squid`, `boot`, `swordfish`, `moonfish`, `golden`, `serpent`) |
   | `raft=shark` | how the next raft trip ends (`sink`, `shark`, `wave`, `home`) |
@@ -156,6 +160,9 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `sealife=shadows` | fish under the water right away (`shadows` or `school`) |
   | `daynight=0` | day and night off: always daytime |
   | `tz=Australia/Sydney` | sun and moon for this time zone's city (`lat=-33.9&lon=151.2` for an exact spot) |
+  | `rain=0.7` | rain right now, at this strength (0 to 1) |
+  | `rainbow=1` | a rainbow right now (daytime) |
+  | `dream=feast` | what he dreams when he naps (`rescue`, `feast`, `bigfish`, `home`, `flying`, `treasure`, `pet`, `snow`, `shark`); add `idle=400` so he naps |
   | `night=crab` | this wakes him 8 s after he falls asleep (`crab`, `coconut`, `splash`, `ship`, `thunder`, `cantsleep`, `nightmare`, `pet`, `stars`, `snack`); add `t=` at night and `warp=` |
 
   With `proj`, `pantry`, `finds`, `salvage` or `pets` set, nothing is saved, so a preview never touches the real island.

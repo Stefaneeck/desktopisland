@@ -9,6 +9,7 @@ CW.world = (function () {
     coconuts: 3, coconutClock: 0,
     hammock: null,
     palm: { x: 0, y: 0, shake: 0 },
+    trees: [],      // the other palms and bushes {kind, x, y, ...}
     beach: [],      // small props on the sand (fish, bottle, coconut shells) {kind,x,t}
   };
 
@@ -113,6 +114,22 @@ CW.world = (function () {
     w.palm.y = w.groundY(w.palm.x);
     w.palm.shake = Math.max(0, w.palm.shake - dt * 1.5);
 
+    // More trees when there is room: a smaller palm at each tip leaning out over the water (the left one with a
+    // flowering bush at its foot). A small island gets just the bush; a speck only the big palm.
+    const trees = [];
+    if (w.visHalf >= 66) {
+      const x = Math.round(w.shoreL + Math.max(8, w.visHalf * 0.09));
+      trees.push({ kind: 'palm', x, Ht: Math.round(30 + Math.min(9, (w.visHalf - 66) * 0.2)), lean: -16, s: 0.7, nuts: 2, ph: 1.7 });
+      trees.push({ kind: 'bush', x: x + 8, r: 5, h: 6, seed: 3 });
+    }
+    else if (w.visHalf >= 44) trees.push({ kind: 'bush', x: Math.round(w.shoreL + 9), r: 4, h: 5, seed: 3 });
+    if (w.visHalf >= 96) {
+      const x = Math.round(w.shoreR - Math.max(7, w.visHalf * 0.07));
+      trees.push({ kind: 'palm', x, Ht: 26, lean: 12, s: 0.58, nuts: 0, ph: 3.1 });
+    }
+    for (const tr of trees) tr.y = w.groundY(tr.x) + 1;
+    w.trees = trees;
+
     w.hammock = null;
     if (w.visHalf >= 56) {
       const x2 = w.palm.x + 36;
@@ -129,11 +146,11 @@ CW.world = (function () {
     const F = w.fire;
     if (F.lit) {
       F.fuel -= dt / ((F.banked ? 9 : 2.5) * 3600);
-      if (env.storm > 0.75) { F.lit = false; F.fuel = 0; F.banked = false; CW.fx && CW.fx.smoke(F.x, F.y - 3, 3); }
+      if (env.storm > 0.75 || env.rain > 0.6) { F.lit = false; F.fuel = 0; F.banked = false; CW.fx && CW.fx.smoke(F.x, F.y - 3, 3); }
       else if (F.fuel <= 0) { F.lit = false; F.fuel = 0; F.banked = false; }
     }
     let want = F.lit ? (F.banked ? 0.28 : 0.4 + 0.6 * Math.min(1, F.fuel * 2)) : 0;
-    if (env.storm > 0.6) want = Math.min(want, 0.3);
+    if (env.storm > 0.6 || env.rain > 0.4) want = Math.min(want, 0.3);
     want = Math.max(want, F.boost);
     F.level += (want - F.level) * (1 - Math.exp(-dt / 1.5));
 

@@ -35,49 +35,6 @@
   };
   B.addCalm('ukulele', 2, (e) => (calmSky(e) ? (evening(e) ? 4 : day(e) ? 0.8 : 0) : 0), 180);
 
-  // ---- painting -------------------------------------------------------------------------------
-  A.painting = function* (data, p) {
-    const guy = G(), w = W(), env = CW.env;
-    const side = env.sunX < w.cx ? -1 : 1;
-    const ex = side < 0 ? w.shoreL + 6 : w.shoreR - 6;
-    if (p.done) return; // resumed after it was finished
-    yield* walkTo(ex - side * 9);
-    guy.face = side;
-    p.prog = p.prog || 0;
-    const sky = CW.sky.skyColors(env.sun.alt);
-    B.props.easel = { draw: () => drawEasel(ex, p.prog, sky) };
-    try {
-      guy.prop = 'brush';
-      const dur = rnd(80, 140);
-      yield* hold('stand', dur * (1 - p.prog), (t, dt) => {
-        p.prog = Math.min(1, p.prog + dt / dur);
-        guy.target.a1s = 78 + Math.sin(t * 5) * 10; guy.target.a1e = 30 + Math.sin(t * 7) * 15;
-        if (Math.random() < 0.003) say(pick(['HM', 'YES', 'MORE BLUE', 'HAPPY CLOUD']), 1.4);
-      });
-      guy.prop = null;
-      yield* hold('stand', 2, null, { lean: -6, head: -4 });
-      p.done = true;
-      if (Math.random() < 0.8) {
-        S().st.paintings++; S().save();
-        say(pick(['ART!', 'MASTERPIECE', 'NICE']), 2);
-        yield* hold('cheer', 1.5);
-      } else { say(pick(['HMM', 'NOPE']), 1.6); yield* hold('slump', 2); }
-    } finally { delete B.props.easel; guy.prop = null; }
-  };
-  function drawEasel(x, prog, sky) {
-    const w = W(), gy = w.groundY(x), wood = g.lit([128, 92, 54]);
-    g.line(x - 3, gy, x, gy - 13, wood); g.line(x + 3, gy, x, gy - 13, wood); g.line(x, gy - 13, x + 1, gy, wood);
-    const cx = x - 4, cy = gy - 15, n = Math.round(prog * 9);
-    g.rect(cx, cy, 9, 7, g.lit([244, 240, 228]));
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < 3; j++) g.px(cx + i, cy + j, g.lit(g.mix(sky[0], sky[1], j / 3)));
-      for (let j = 3; j < 6; j++) g.px(cx + i, cy + j, g.lit([40, 100, 150]));
-    }
-    if (n > 5) g.px(cx + 6, cy + 2, g.pack([255, 220, 120]));
-    if (n > 2) { g.px(cx + 2, cy + 4, g.lit([228, 202, 142])); g.px(cx + 3, cy + 4, g.lit([228, 202, 142])); g.px(cx + 2, cy + 3, g.lit([62, 146, 64])); }
-  }
-  B.addCalm('painting', 2, (e) => (calmSky(e) && e.dark < 0.3 ? (e.sun.alt < 10 && e.sun.alt > 0 ? 3 : 1.2) : 0), 300);
-
   // ---- reading --------------------------------------------------------------------------------
   A.reading = function* () {
     const guy = G(), w = W();
@@ -93,7 +50,11 @@
       if (Math.random() < 0.2) {
         // Dozes off over it.
         say('ZZ', 1.2);
-        yield* hold('sit', 15, () => { guy.eyesClosed = true; }, { head: 30, lean: 10, a1s: 30, a2s: 20 });
+        let dreamT = Math.random() < 0.4 ? 2.5 : Infinity;
+        yield* hold('sit', 15, (t) => {
+          guy.eyesClosed = true;
+          if (t > dreamT && CW.nights) { dreamT = Infinity; const J = guy.joints(); CW.nights.dreamAt(J.head[0], J.head[1] - 4); CW.nights.lastDream = null; }
+        }, { head: 30, lean: 10, a1s: 30, a2s: 20 });
         guy.eyesClosed = false;
         say('!', 1);
         yield* hold('sit', 1);

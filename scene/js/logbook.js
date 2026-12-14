@@ -52,7 +52,8 @@
     snack: [['.bb.', 'byyb', 'byyb', '.bb.'], { b: [190, 140, 70], y: [240, 210, 140] }],
     fire: [['..o..', '.oyo.', '.oyo.', 'bbbbb'], { o: [236, 110, 40], y: [252, 220, 90], b: [110, 74, 44] }],
     bottle: [['.c.', '.g.', 'ggg', 'gpg', 'ggg'], { c: [150, 110, 64], g: [110, 190, 160], p: [240, 230, 200] }],
-    cloud: [['.ggg.', 'ggggg', '.b.b.', 'b.b..'], { g: [120, 120, 136], b: [80, 140, 200] }],
+    cloud: [['.ggg.', 'ggggg', '..y..', '.y...'], { g: [120, 120, 136], y: [250, 220, 80] }],
+    rain: [['.ggg.', 'ggggg', '.b.b.', 'b.b..'], { g: [150, 156, 170], b: [80, 140, 200] }],
     hammer: [['ggg', 'ggg', '.b.', '.b.', '.b.'], { g: [120, 124, 130], b: [140, 96, 56] }],
     raft: [['..w..', '..ww.', '..b..', 'bbbbb'], { w: [240, 236, 220], b: [140, 96, 56] }],
     heart: [['r.r', 'rrr', '.r.'], { r: [200, 60, 60] }],
@@ -92,9 +93,10 @@
         return icon(m[d.ev] || 'moon', W, H, S);
       }
       case 'fire': return icon('fire', W, H, S);
+      case 'dream': return icon('dream', W, H, S);
       case 'bottle': return icon('bottle', W, H, S);
       case 'ship': return icon('ship', W, H, S);
-      case 'weather': return icon('cloud', W, H, S);
+      case 'weather': return icon(d.rain ? 'rain' : 'cloud', W, H, S);
       case 'build': return icon('hammer', W, H, S);
       case 'raft': return icon('raft', W, H, S);
       default: return '';
@@ -284,10 +286,12 @@
     add(at(1, 12, 20), 'pet', JL.petLine('turtle', 'flee', 'TURTLE', 'MOSS'), { kind: 'turtle', ev: 'flee' });
     add(at(1, 14, 0), 'bottle', 'Wrote a letter ("Dear whoever finds this..."), put it in a bottle and threw it into the sea.', { out: true });
     add(at(1, 15, 40), 'ship', 'Saw a ship today. They did not see me.');
+    add(at(1, 16, 20), 'weather', 'A rain shower! Stood under the palm with a big leaf on my head. Then a rainbow!', { rain: true, bow: true });
     add(at(1, 17, 30), 'fish', JL.dayCatchLine({ n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 }), { id: 'day', n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 });
     add(at(1, 19, 45), 'thought', 'I made a friend today. A real one. Pip needs a home. I should build one.');
     add(at(0, 3, 5), 'night', 'Could not sleep. Got up at 03:05 and sat by the fire for a while. The moon was full; you could see every shell on the beach.', { ev: 'cantsleep' });
     add(at(0, 8, 30), 'pet', JL.petLine('bird', 'home', 'PARROT', 'PIP'), { kind: 'bird', ev: 'home' });
+    add(at(0, 9, 40), 'dream', 'Dozed off in the hammock and dreamt about a feast. Cake!', { ev: 'dream', k: 'feast' });
     add(at(0, 10, 10), 'find', JL.findLine('duck'), { id: 'duck', tier: 'uncommon', first: true });
     add(at(0, 10, 55), 'salvage', JL.salvageLine('rope', 1), { id: 'rope', n: 1 });
     add(at(0, 11, 20), 'bottle', 'Found a message in a bottle! It says: "Whoever reads this, I am stuck on an island too." Not very helpful.', { in: true });

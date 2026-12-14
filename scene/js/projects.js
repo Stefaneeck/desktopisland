@@ -12,7 +12,7 @@ CW.projLogic = (function () {
   function fresh(today) {
     return {
       v: 1, i: 0, budget: 0, st: { hut: 0, garden: 0, raft: 0, lookout: 0 },
-      raftTries: 0, gardenClock: 0, paintings: 0, firstDay: today || '', marks: 0, markDay: '',
+      raftTries: 0, gardenClock: 0, firstDay: today || '', marks: 0, markDay: '',
     };
   }
 
@@ -23,7 +23,7 @@ CW.projLogic = (function () {
     s.i = Math.max(0, Math.min(CHAIN.length, num(o.i, 0) | 0));
     s.budget = Math.max(0, Math.min(COST * MAX_OWED, num(o.budget, 0)));
     for (const k in STAGES) s.st[k] = Math.max(0, Math.min(STAGES[k], num(o.st && o.st[k], 0) | 0));
-    for (const k of ['raftTries', 'gardenClock', 'paintings', 'marks']) s[k] = Math.max(0, num(o[k], 0));
+    for (const k of ['raftTries', 'gardenClock', 'marks']) s[k] = Math.max(0, num(o[k], 0));
     if (typeof o.firstDay === 'string' && o.firstDay) s.firstDay = o.firstDay;
     if (typeof o.markDay === 'string') s.markDay = o.markDay;
     // Stages before the current project are complete.

@@ -266,7 +266,6 @@ CW.guy = (function () {
         g.px(bx, by, g.lit([70, 44, 26]));
         break;
       }
-      case 'brush': g.line(h[0], h[1], h[0] + ux * 4, h[1] + uy * 4, wood); g.px(h[0] + ux * 5, h[1] + uy * 5, g.pack([220, 70, 60])); break;
       case 'book': {
         const bx = Math.round(h[0] + (f > 0 ? 0 : -2)), by = Math.round(h[1] - 2);
         g.rect(bx, by, 3, 2, g.lit([150, 46, 40]));

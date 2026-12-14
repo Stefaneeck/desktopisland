@@ -115,3 +115,13 @@ test('the evening thought is always two short thoughts and never empty', () => {
     assert.ok(!/undefined|NaN/.test(s), s);
   }
 });
+
+test('rain and rainbows make the day; dreams are not a bad night', () => {
+  const e = (k, d) => ({ t: 0, k, x: '', d });
+  const first = (entries) => L.thought({ entries }, rng(5)).split(/(?<=[.!?]) /)[0];
+  assert.match(first([e('weather', { rain: true, bow: true })]), /rainbow/i);
+  assert.match(first([e('weather', { rain: true })]), /rain/i);
+  assert.match(first([e('weather')]), /sky was angry|storm/i, 'a storm is still a storm');
+  const dreamOnly = first([e('night', { ev: 'dream' }), e('fish', { id: 'day' })]);
+  assert.ok(!/slept badly|too many noises/i.test(dreamOnly), dreamOnly);
+});
