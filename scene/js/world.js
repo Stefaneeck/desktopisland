@@ -9,7 +9,7 @@ CW.world = (function () {
     coconuts: 3, coconutClock: 0,
     hammock: null,
     palm: { x: 0, y: 0, shake: 0 },
-    trees: [],      // the other palms and bushes {kind, x, y, ...}
+    trees: [],      // the second palm and the bush {kind, x, y, ...}
     beach: [],      // small props on the sand (fish, bottle, coconut shells) {kind,x,t}
   };
 
@@ -114,8 +114,8 @@ CW.world = (function () {
     w.palm.y = w.groundY(w.palm.x);
     w.palm.shake = Math.max(0, w.palm.shake - dt * 1.5);
 
-    // More trees when there is room: a smaller palm at each tip leaning out over the water (the left one with a
-    // flowering bush at its foot). A small island gets just the bush; a speck only the big palm.
+    // More trees when there is room: a smaller palm at the left tip leaning out over the water, with a flowering
+    // bush at its foot. A small island gets just the bush; a speck only the big palm.
     const trees = [];
     if (w.visHalf >= 66) {
       const x = Math.round(w.shoreL + Math.max(8, w.visHalf * 0.09));
@@ -123,10 +123,6 @@ CW.world = (function () {
       trees.push({ kind: 'bush', x: x + 8, r: 5, h: 6, seed: 3 });
     }
     else if (w.visHalf >= 44) trees.push({ kind: 'bush', x: Math.round(w.shoreL + 9), r: 4, h: 5, seed: 3 });
-    if (w.visHalf >= 96) {
-      const x = Math.round(w.shoreR - Math.max(7, w.visHalf * 0.07));
-      trees.push({ kind: 'palm', x, Ht: 26, lean: 12, s: 0.58, nuts: 0, ph: 3.1 });
-    }
     for (const tr of trees) tr.y = w.groundY(tr.x) + 1;
     w.trees = trees;
 

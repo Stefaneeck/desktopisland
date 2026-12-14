@@ -560,7 +560,7 @@
       sayInBed('...', 1.2);
       yield* getUp();
       yield* walkTo(w.cx + rnd(-0.3, 0.3) * w.visHalf);
-      yield* hold('lie', rnd(30, 50), (t) => { if (t > 8 && t < 8.2) CW.sky.shoot(); if (t > 20 && t < 20.2) CW.sky.shoot(); }, { a1s: 172, a2s: 168 });
+      yield* hold('lie', rnd(30, 50), (t) => { if (t > 12 && t < 12.2) CW.sky.shoot(); }, { a1s: 172, a2s: 168 });
       yield* hold('sit', 1.2);
       say('A WISH', 1.6);
       yield* hold('sit', 2, null, { head: -20 });

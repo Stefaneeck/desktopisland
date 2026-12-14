@@ -130,7 +130,7 @@ CW.sky = (function () {
       c.x += (1.2 + wind * 16) * c.sp * dt;
       if (c.x > g.W + 70) c.x = -c.w - 70;
     }
-    if (starVis(env) > 0.5 && Math.random() < dt * (0.004 + sky.shootRate)) sky.shoot();
+    if (starVis(env) > 0.5 && Math.random() < dt * (0.0007 + sky.shootRate)) sky.shoot();
     for (const s of sky.shooters) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; }
     sky.shooters = sky.shooters.filter((s) => s.t < s.life);
     // Lightning.

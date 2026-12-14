@@ -6,7 +6,7 @@ The island reacts to your PC:
 | Your PC | On the island |
 |---|---|
 | Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed at 23:00 and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
-| Free space on C: | Island size. A full disk shrinks it to a speck. A roomy island grows a second palm and a flowering bush, a big one a third palm. |
+| Free space on C: | Island size. A full disk shrinks it to a speck. A roomy island grows a second palm and a flowering bush. |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
 | CPU load (smoothed over ~20 s) | Weather: calm when idle, wind and waves when busy, a storm with rain and lightning when the CPU is maxed out. A shark circles when it's rough. |
 | Days since last restart | Beard length. After a restart he shaves it off. |
@@ -109,7 +109,7 @@ The sun and moon follow your real sky. Where "your sky" is comes from the PC's t
 - **Fire.** When it gets dark he lights the fire: kindling from the salvage pile (or twigs from under the palm), a fire drill, some blowing, and sometimes a few tries when the wood is damp. He feeds it during the evening. At bedtime he banks it so embers glow through the night; by morning it's out. A heavy storm puts it out.
 - **Bedtime.** He writes in his logbook if he hasn't yet, banks the fire, says good night to his pets and yawns his way into the hut, the hammock or the sand.
 - **In his sleep.** Zzz, some sleep-talk, and two or three dreams a night in a thought bubble: a ship that stops for him, a feast, the fish of his life, home, flying with the gulls, treasure, one of his pets, snow in winter. Now and then a shark chases his raft and he wakes up with a start. He sometimes dreams when he dozes off in the hammock or over his book too ("WHAT A DREAM"), and some mornings a dream goes in the logbook.
-- **Waking up at night.** Most nights something wakes him once or twice: a crab clicking on the beach (he goes to look with a torch), a coconut falling, a splash, a ship's horn (he runs out waving the torch), far-off thunder, a nightmare, the parrot squawking, a sleepless hour by the fire, shooting stars, or a midnight snack. Then back to bed.
+- **Waking up at night.** Most nights something wakes him once or twice: a crab clicking on the beach (he goes to look with a torch), a coconut falling, a splash, a ship's horn (he runs out waving the torch), far-off thunder, a nightmare, the parrot squawking, a sleepless hour by the fire, a shooting star, or a midnight snack. Then back to bed.
 - **Morning.** He gets up about 45 minutes before sunrise, stretches, and says good morning to his pets.
 
 ### Logbook

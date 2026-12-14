@@ -262,7 +262,7 @@
     B.props.telescope = { draw: () => drawTelescope(tel) };
     try {
       yield* hold('crouch', 2);
-      sky.shootRate = 0.05;
+      sky.shootRate = 0.012;
       let seen = sky.shotCount;
       yield* hold('crouch', rnd(90, 180), () => {
         guy.target.lean = 30; guy.target.head = -26; guy.target.a1s = 100; guy.target.a1e = 40;
