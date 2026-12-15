@@ -12,17 +12,37 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <Version>1.0.0</Version>
+    <Product>Castaway Desktop</Product>
+    <AssemblyTitle>Castaway Desktop</AssemblyTitle>
+    <ApplicationIcon>castaway.ico</ApplicationIcon>
     <!-- WebView2's package also carries its WPF assembly; harmless version conflict on WindowsBase. -->
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.*" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.*" GeneratePathProperty="true" />
   </ItemGroup>
 
   <!-- The scene ships next to the exe. -->
-  <ItemGroup>
+  <ItemGroup Condition="'$(CastawayPackage)' != 'true'">
     <None Include="..\scene\**\*" Exclude="..\scene\test\**" LinkBase="scene" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The release package (build-installer.ps1): one self-contained exe, no .NET install needed, that carries the
+       scene and the WebView2 loader and installs itself (Setup.cs). Built apart from the dev build. -->
+  <PropertyGroup Condition="'$(CastawayPackage)' == 'true'">
+    <IntermediateOutputPath>obj\package\</IntermediateOutputPath>
+    <OutputPath>bin\package\</OutputPath>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CastawayPackage)' == 'true'">
+    <EmbeddedResource Include="..\scene\**\*" Exclude="..\scene\test\**" LogicalName="scene/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="bin/WebView2Loader.dll" WithCulture="false" />
   </ItemGroup>
 
 </Project>

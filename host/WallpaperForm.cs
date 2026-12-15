@@ -117,6 +117,13 @@ internal sealed class WallpaperForm : Form
             m_IconTimer.Start();
             Log.Write("scene loading from " + scene);
         }
+        catch (WebView2RuntimeNotFoundException ex)
+        {
+            Log.Write("WebView2 runtime missing: " + ex.Message);
+            if (MessageBox.Show("Castaway Desktop needs the Microsoft Edge WebView2 Runtime, which isn't on this PC yet.\n\nOpen Microsoft's download page?",
+                    Setup.NAME, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                Setup.OpenUrl(Setup.WEBVIEW2_URL);
+        }
         catch (Exception ex)
         {
             Log.Write("WebView2 failed: " + ex);

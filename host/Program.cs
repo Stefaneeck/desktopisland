@@ -4,7 +4,7 @@ namespace Castaway;
 
 internal static class Program
 {
-    private const string MUTEX = @"Local\CastawayDesktop";
+    public const string MUTEX = @"Local\CastawayDesktop";
     public const string EXIT_EVENT = @"Local\CastawayDesktopExit";
     public const string LOGBOOK_EVENT = @"Local\CastawayDesktopLogbook";
 
@@ -16,6 +16,20 @@ internal static class Program
             if (EventWaitHandle.TryOpenExisting(EXIT_EVENT, out var ev)) using (ev) ev.Set();
             return;
         }
+        // The release build started from Downloads is the setup; the installed copy removes itself when asked.
+        if (Setup.IsSetup)
+        {
+            ApplicationConfiguration.Initialize();
+            Environment.ExitCode = Setup.Run(args);
+            return;
+        }
+        if (args.Contains("--uninstall") && Setup.IsInstalledCopy)
+        {
+            ApplicationConfiguration.Initialize();
+            Environment.ExitCode = Setup.Uninstall(args.Contains("--silent"));
+            return;
+        }
+        Setup.RepairIfNeeded();
         // "Castaway.exe --logbook": open the logbook in the running instance (or start with it open).
         bool logbook = args.Contains("--logbook");
         if (logbook && EventWaitHandle.TryOpenExisting(LOGBOOK_EVENT, out var lb))
@@ -35,7 +49,7 @@ internal static class Program
         if (args.Contains("--install")) Autostart.Enabled = true;
         if (args.Contains("--uninstall")) { Autostart.Enabled = false; return; }
 
-        using var ctx = new CastawayContext(layered: !args.Contains("--no-layered") && (args.Contains("--layered") || Environment.OSVersion.Version.Build >= 26100), openLogbook: logbook);
+        using var ctx = new CastawayContext(layered: !args.Contains("--no-layered") && (args.Contains("--layered") || Environment.OSVersion.Version.Build >= 26100), openLogbook: logbook, welcome: args.Contains("--welcome"));
         Application.Run(ctx);
         mutex.ReleaseMutex();
         if (ctx.RestartRequested)
@@ -53,7 +67,7 @@ internal sealed class CastawayContext : ApplicationContext
 
     public bool RestartRequested { get; private set; }
 
-    public CastawayContext(bool layered, bool openLogbook = false)
+    public CastawayContext(bool layered, bool openLogbook = false, bool welcome = false)
     {
         Log.Write($"--- start (build {Environment.OSVersion.Version.Build}, layered={layered})");
         Settings.Load();
@@ -74,7 +88,7 @@ internal sealed class CastawayContext : ApplicationContext
         };
         var place = new ToolStripMenuItem("") { Enabled = false, Visible = false };
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem("Castaway") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem(Setup.NAME + " " + Setup.Version) { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
         var logbook = new ToolStripMenuItem("Logbook", null, (_, _) => OpenLogbook());
         logbook.Font = new Font(logbook.Font, FontStyle.Bold);
@@ -95,8 +109,11 @@ internal sealed class CastawayContext : ApplicationContext
             place.Visible = place.Text.Length > 0;
         };
 
-        m_Tray = new NotifyIcon { Icon = TrayIcon.Make(), Text = "Castaway desktop", Visible = true, ContextMenuStrip = menu };
+        m_Tray = new NotifyIcon { Icon = TrayIcon.Make(), Text = Setup.NAME, Visible = true, ContextMenuStrip = menu };
         m_Tray.DoubleClick += (_, _) => OpenLogbook();
+        // Just installed: say where he is and where the menu is.
+        if (welcome)
+            m_Tray.ShowBalloonTip(10000, Setup.NAME, "He lives on your desktop now, behind your icons. Show the desktop (Win+D) to see him. Right-click the palm tree here for his logbook and settings.", ToolTipIcon.None);
 
         m_Watcher = new ExplorerWatcher(() => Restart("Explorer restarted"));
         m_Watchdog.Tick += (_, _) =>

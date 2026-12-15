@@ -1,6 +1,22 @@
 # Castaway desktop
 
 A pixel-art castaway on a tiny island, living on your Windows desktop behind the icons.
+
+## Install
+
+1. Download `CastawayDesktop-Setup-<version>.exe` from the [Releases](../../releases) page.
+2. Run it. Windows will probably say it protected your PC, because the app isn't code-signed: click **More info**, then **Run anyway**.
+3. Click **Install**. It installs just for you (no admin rights) in `%LOCALAPPDATA%\Programs\Castaway Desktop`, adds Castaway Desktop to the Start menu, and starts with Windows unless you untick that.
+
+He moves in right away: show the desktop (Win+D) to see him. Right-click the palm tree in the system tray for his logbook and the settings.
+
+- Needs 64-bit Windows 10 or 11 and the Microsoft Edge WebView2 Runtime, which is part of Windows 11 (the setup links to it if it's missing). No .NET install needed. Made and tested on Windows 11; Windows 10 should work but hasn't been tried.
+- To update, run a newer setup. His island stays as it is.
+- To remove it: **Settings › Apps › Installed apps › Castaway Desktop › Uninstall**. His island (`%LOCALAPPDATA%\Castaway`) is kept, unless you tick the box to delete it too.
+- The app doesn't use the internet. Everything it knows about your PC stays on your PC.
+
+## What he does
+
 The island reacts to your PC:
 
 | Your PC | On the island |
@@ -129,15 +145,15 @@ Everything he built, caught, cooked, found and is doing right now is saved every
 
 ## Running it
 
-- The app lives in `D:\castaway\app\Castaway.exe` and starts with Windows. Look for the palm icon in the system tray.
+- Installed, it lives in `%LOCALAPPDATA%\Programs\Castaway Desktop`; a development build runs from `app\` (see Building). Look for the palm icon in the system tray.
 - Tray menu: **Logbook**, **Day and night**, **Pause**, **Reload scene**, **Preview with test controls**, **Start with Windows**, **Exit**. Double-click the tray icon to open the logbook.
 - It pauses when a maximized or fullscreen window covers the desktop, and while the PC is locked.
-- `Castaway.exe --exit` stops it from a script. `Castaway.exe --logbook` opens the logbook (and starts the app if it isn't running). `Castaway.exe --uninstall` removes it from startup.
+- `Castaway.exe --exit` stops it from a script. `Castaway.exe --logbook` opens the logbook (and starts the app if it isn't running). `Castaway.exe --uninstall` removes the installed app (what Settings › Apps runs; add `--silent` to skip the question and keep the island); on a development build it only removes it from startup.
 - Log: `%LOCALAPPDATA%\Castaway\castaway.log` (what he's doing, what got built while you were away, saves and restores).
 
 ## Tweaking
 
-- `app\scene\js\config.js` holds the location (empty means: from the time zone), sleep and meal hours, nap delay, frame rate and where the island sits. Change it, then choose **Reload scene** in the tray menu.
+- `scene\js\config.js` in the app folder (installed: `%LOCALAPPDATA%\Programs\Castaway Desktop`, overwritten by an update) holds the location (empty means: from the time zone), sleep and meal hours, nap delay, frame rate and where the island sits. Change it, then choose **Reload scene** in the tray menu.
 - Open `scene\index.html?debug=1` in a browser to get sliders for every reading, plus a time-of-day slider and buttons that trigger each scene.
   URL parameters work too, for example `?t=2026-12-31T23:58&cpu=1&disk=0.05&bin=200&up=20&speed=10`.
 - More preview parameters:
@@ -174,6 +190,14 @@ node --test "scene/test/*.test.js" # logic tests
 dotnet publish host -c Release -o app
 app\Castaway.exe --install         # start now and at every login
 ```
+
+To make the setup for other people, set `<Version>` in `host\Castaway.csproj` and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build-installer.ps1
+```
+
+That gives `dist\CastawayDesktop-Setup-<version>.exe` (about 47 MB): one self-contained exe with .NET, the scene and the WebView2 loader inside. Run from anywhere but its install folder, it is the setup (`host\Setup.cs`); `--silent` installs without asking, `--no-autostart` leaves startup off. Attach it to a release on GitHub.
 
 ## How it gets behind the icons
 

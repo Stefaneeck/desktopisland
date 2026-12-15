@@ -4,3 +4,4 @@ host/bin/
 host/obj/
 .vs/
 *.user
+dist/
