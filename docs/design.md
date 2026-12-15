@@ -58,7 +58,7 @@ Sierra's Johnny Castaway.
   the wallpaper on exit. Every ~2 s posts `{cpu, diskFree, binCount, binBytes, uptimeDays,
   idleSec}`. Pauses the page when the desktop is covered. Tray icon: Pause, Start with
   Windows, Reload, Exit. Start with Windows = HKCU Run key (on by default, toggle in tray).
-- Location: `D:\castaway` (a standalone folder). Published build in `D:\castaway\app`.
+- Location: a standalone repo. The development build is published to `app\`; the release setup is built into `dist\` (build-installer.ps1).
 
 ## Left to the builder
 Exact thresholds and curves (e.g. what disk % = smallest island, beard length per day,
