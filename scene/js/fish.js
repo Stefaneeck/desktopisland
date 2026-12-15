@@ -62,7 +62,8 @@ CW.fishLogic = (function () {
   return { SPECIES, byId, weight, roll, record, kgText };
 })();
 
-// Drawing a catch. Horizontal, centred on (x, y), head to the right unless flipped.
+// Drawing a catch. Horizontal, centred on (x, y), head to the right unless flipped; o.hang draws it hanging
+// head down by the tail (a trophy).
 CW.fish = (function () {
   const F = CW.fishLogic;
   const out = {};
@@ -74,7 +75,7 @@ CW.fish = (function () {
     if (!s) return;
     const L = c.len || s.len[0];
     const f = flip ? -1 : 1;
-    const P = (dx, dy, col) => g.px(Math.round(x + dx * f), Math.round(y + dy), col);
+    const P = o.hang ? (dx, dy, col) => g.px(Math.round(x + dy * f), Math.round(y + dx), col) : (dx, dy, col) => g.px(Math.round(x + dx * f), Math.round(y + dy), col);
     if (s.id === 'boot') { CW.island.drawThing('boot', x, y + 1, flip); return; }
     if (s.id === 'serpent') return;
     if (s.id === 'squid') {

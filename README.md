@@ -39,7 +39,7 @@ Work time builds up while your PC is on, even when the desktop is covered (3 h p
 
 ### Fishing
 
-Sardine, mackerel, sea bream and snapper most of the time; tuna, pufferfish (thrown back, puffed up), squid (squirts ink at him) and the odd old boot now and then. Rare: a swordfish, and a glowing moonfish that only bites at night. Very rare: a golden fish, which he lets go with a wish. Legendary: a sea serpent that takes his rod. Every catch has a size and weight. He keeps a log of his personal bests ("RECORD!"), hangs his first tuna, swordfish and moonfish on the palm as trophies, and keeps up to 4 fish in a basket (a drying rack once the hut has walls).
+Sardine, mackerel, sea bream and snapper most of the time; tuna, pufferfish (thrown back, puffed up), squid (squirts ink at him) and the odd old boot now and then. Rare: a swordfish, and a glowing moonfish that only bites at night. Very rare: a golden fish, which he lets go with a wish. Legendary: a sea serpent that takes his rod. Every catch has a size and weight. He keeps a log of his personal bests ("RECORD!"), hangs his first tuna, swordfish and moonfish as trophies from a stick on the palm, and keeps up to 4 fish in a basket (a drying rack once the hut has walls).
 
 ### Kitchen
 

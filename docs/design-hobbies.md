@@ -20,7 +20,7 @@ Added 2026-12-13 ("various sizes and species of fish, rare fish as well (low dro
 - Every catch rolls a species and a size (length in art px, weight in kg shown in his speech bubble, e.g. "mackerel 1.2kg").
 - Common (~85% combined): sardine, mackerel, sea bream, red snapper. Uncommon (~12%): tuna (fights longer, bends the rod), pufferfish (puffs up, he throws it back), squid (ink splash), old boot (junk). Rare (~2.5%): swordfish, moonfish (night only). Very rare (~0.5%): golden fish (sparkles). Legendary (~0.1%): sea serpent that steals the rod and then the bait.
 - Conditions shift the odds: night brings the moonfish and squid, storms bring more boots, winter fewer fish overall.
-- Catch log persisted: count and personal best per species. A new species or a record gets a cheer. Rare first catches become trophies: mounted on the hut wall once it has walls, otherwise hung on the palm.
+- Catch log persisted: count and personal best per species. A new species or a record gets a cheer. Rare first catches become trophies (up to 3): they hang head down by the tail from a stick nailed to the palm, under the leaves.
 - Cooking: catches go into a fish basket (max 4, persisted). At lunch and dinner he cooks from the basket on a stick over the fire (bigger fish take longer, more smoke). With an empty basket he goes fishing first (as now). Once the hut stands, a drying rack beside it shows the surplus. The golden fish is released with a wish instead of being eaten.
 
 ## Kitchen: food and drinks

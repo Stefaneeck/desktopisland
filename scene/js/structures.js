@@ -484,19 +484,23 @@ CW.structures = (function () {
     have.forEach((k, i) => { const x = Math.round(w.fire.x + side * (16 + i * 5)); CW.food.icon(k, x, w.groundY(x) - 1); });
   }
 
-  // Trophies hang on the palm trunk, head out.
+  // Trophies hang head down by the tail from a stick nailed to the trunk, under the leaves (the birdhouse is on
+  // the other side, the hammock lower down).
   S.drawPalm = function (env) {
     const isl = CW.island;
     if (!S.st || !isl.trunkAt) return;
-    const w = CW.world;
-    S.trophies.forEach((f, i) => {
-      const hgt = [18, 27, 36][i];
-      const tx = Math.round(isl.trunkAt(hgt)) + 2, ty = w.palm.y - hgt;
-      const fx = tx + Math.ceil(f.len / 2) + 3;
-      g.px(tx + 1, ty - 1, g.lit(C.nail));
-      g.px(tx + 2, ty, g.lit([220, 220, 220]));
-      CW.fish.draw(f, fx, ty + 1, false);
-    });
+    const w = CW.world, n = S.trophies.length;
+    if (n) {
+      const hgt = 38, tx = Math.round(isl.trunkAt(hgt)) + 1, ty = w.palm.y - hgt;
+      const stick = g.lit(C.log), stickDk = g.lit(C.logDk), rope = g.lit(C.rope);
+      for (let i = 0; i < 3 + n * 6; i++) { g.px(tx + i, ty, stick); if (i > 0) g.px(tx + i, ty + 1, stickDk); }
+      g.px(tx, ty + 1, g.lit(C.nail));
+      S.trophies.forEach((f, i) => {
+        const hx = tx + 5 + i * 6;
+        g.px(hx, ty + 2, rope); g.px(hx, ty + 3, rope);
+        CW.fish.draw(f, hx, ty + 6 + Math.floor((f.len || 9) / 2), false, { hang: true });
+      });
+    }
     CW.pets.drawPalm(env);
   };
 
