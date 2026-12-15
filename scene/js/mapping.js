@@ -5,10 +5,14 @@ CW.map = (function () {
   const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
   const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
 
-  // Free fraction of C: -> island radius in art pixels. 5% free = a speck, 80%+ = full island.
+  // Free fraction of C: -> island radius in art pixels. Most PCs have 10–50 % free: that is a roomy island with
+  // space for everything he builds (hut, garden, raft), still growing a little toward 50 %. Only a nearly full
+  // disk shrinks it for real: the sea takes the garden and the raft spot first, and under 3 % it is a speck.
+  const ISLAND = { speck: 30, fits: 106, full: 130 };
   function islandRadius(diskFree) {
-    const t = clamp((num(diskFree) - 0.05) / 0.75);
-    return Math.round(30 + 100 * Math.sqrt(t));
+    const f = num(diskFree);
+    if (f < 0.10) return Math.round(ISLAND.speck + (ISLAND.fits - ISLAND.speck) * Math.sqrt(clamp((f - 0.03) / 0.07)));
+    return Math.round(ISLAND.fits + (ISLAND.full - ISLAND.fits) * clamp((f - 0.10) / 0.40));
   }
 
   // Days since the last restart -> beard stage 0 (clean) .. 5 (wizard).

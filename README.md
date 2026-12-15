@@ -22,7 +22,7 @@ The island reacts to your PC:
 | Your PC | On the island |
 |---|---|
 | Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed at 23:00 and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
-| Free space on C: | Island size. A full disk shrinks it to a speck. A roomy island grows a second palm and a flowering bush. |
+| Free space on C: | Island size. With 10% free or more there is room for everything he builds, and the island keeps growing a little up to 50% free (a flowering bush appears at the left palm). Below 10% the sea creeps in and takes the garden and the raft spot first; under 3% it is a speck. Free up space and the beach comes back. |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
 | CPU load (smoothed over ~20 s) | Weather: calm when idle, wind and waves when busy, a storm with rain and lightning when the CPU is maxed out. A shark circles when it's rough. |
 | Days since last restart | Beard length. After a restart he shaves it off. |
@@ -51,7 +51,7 @@ He builds things over days, in this order, then starts on the raft again:
 3. **A raft.** He launches it, and it never ends well: it sinks, a shark chases him back, a wave takes it, or he turns round because he'd miss home. Then he builds another.
 4. **A lookout** on the hut roof, with a ladder and a flag. He watches for ships from up there.
 
-Work time builds up while your PC is on, even when the desktop is covered (3 h per stage, at most 3 stages saved up). It stops while the PC is off and during his sleep hours. Stages finished while you weren't looking are there when you come back. A full disk floods the island's edge; a flooded hut or garden makes him sad until the sea goes back.
+Work time builds up while your PC is on, even when the desktop is covered (3 h per stage, at most 3 stages saved up). It stops while the PC is off and during his sleep hours. Stages finished while you weren't looking are there when you come back. A nearly full disk (under 10% free) floods the island's edge: he can't build on a spot that is under water, and a flooded hut or garden makes him sad until the sea goes back.
 
 ### Fishing
 

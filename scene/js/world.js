@@ -107,6 +107,8 @@ CW.world = (function () {
     const above = (w.baseY - (w.wl - 1)) / w.Hm;
     const u = above <= 0 ? 1 : above >= 1 ? 0 : Math.sqrt(1 - Math.pow(above, 1 / 0.7));
     w.visHalf = Math.max(8, w.R * u);
+    // The same at high tide: dry land all day, so things placed by it do not move with the tide.
+    w.landHalf = Math.max(8, w.R * Math.sqrt(1 - Math.pow(Math.min(1, 3.5 / w.Hm), 1 / 0.7)));
     w.shoreL = w.cx - w.visHalf + 3;
     w.shoreR = w.cx + w.visHalf - 3;
 
@@ -114,15 +116,17 @@ CW.world = (function () {
     w.palm.y = w.groundY(w.palm.x);
     w.palm.shake = Math.max(0, w.palm.shake - dt * 1.5);
 
-    // More trees when there is room: a smaller palm at the left tip leaning out over the water, with a flowering
-    // bush at its foot. A small island gets just the bush; a speck only the big palm.
-    const trees = [];
-    if (w.visHalf >= 66) {
-      const x = Math.round(w.shoreL + Math.max(8, w.visHalf * 0.09));
-      trees.push({ kind: 'palm', x, Ht: Math.round(30 + Math.min(9, (w.visHalf - 66) * 0.2)), lean: -16, s: 0.7, nuts: 2, ph: 1.7 });
-      trees.push({ kind: 'bush', x: x + 8, r: 5, h: 6, seed: 3 });
+    // More trees when there is room: a smaller palm at the left tip leaning out over the water (the raft, when he
+    // builds one, is pulled up in front of its trunk), with a flowering bush at its foot once the tip reaches past
+    // the raft spot. A small island (raft spot under water) gets just the bush; a speck only the big palm.
+    // By the high-tide width, so they stay put while the tide comes and goes.
+    const trees = [], L = w.landHalf, tipL = w.cx - L + 3;
+    if (L >= 100) {
+      const x = Math.round(tipL + Math.min(L * 0.09, 5 + (L - 100) * 0.38));
+      trees.push({ kind: 'palm', x, Ht: Math.round(30 + Math.min(9, (L - 100) * 0.4)), lean: -16, s: 0.7, nuts: 2, ph: 1.7 });
+      if (L >= 116) trees.push({ kind: 'bush', x: x + 8, r: 5, h: 6, seed: 3 });
     }
-    else if (w.visHalf >= 44) trees.push({ kind: 'bush', x: Math.round(w.shoreL + 9), r: 4, h: 5, seed: 3 });
+    else if (L >= 44) trees.push({ kind: 'bush', x: Math.round(tipL + 9), r: 4, h: 5, seed: 3 });
     for (const tr of trees) tr.y = w.groundY(tr.x) + 1;
     w.trees = trees;
 

@@ -6,8 +6,12 @@ const BXL = [50.85, 4.35]; // Brussels
 
 test('island radius follows free disk space', () => {
   assert.strictEqual(map.islandRadius(0.02), 30);
-  assert.strictEqual(map.islandRadius(0.05), 30);
-  assert.strictEqual(map.islandRadius(0.80), 130);
+  assert.strictEqual(map.islandRadius(0.03), 30);
+  assert.ok(map.islandRadius(0.06) < 100, 'a nearly full disk is a small island');
+  // From 10 % free there is room for everything (garden at +90, raft at -97 stay above high tide).
+  assert.strictEqual(map.islandRadius(0.10), 106);
+  assert.ok(map.islandRadius(0.25) > 106 && map.islandRadius(0.25) < 130);
+  assert.strictEqual(map.islandRadius(0.50), 130);
   assert.strictEqual(map.islandRadius(0.99), 130);
   let prev = 0;
   for (let f = 0; f <= 1; f += 0.05) {
