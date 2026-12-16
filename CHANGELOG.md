@@ -2,6 +2,22 @@
 
 What changed in each version, newest first. To update, download the new `CastawayDesktop-Setup-<version>.exe` from the [Releases](../../releases) page and run it: it installs over the old version and keeps your island (the save lives in `%LOCALAPPDATA%\Castaway`).
 
+## 1.0.4 (2026-12-16)
+
+- **Clothes and a wardrobe.** Very rarely clothes wash up (a T-shirt, a Hawaiian shirt, a striped shirt, a cap, a straw hat, a woolly hat, heart-shaped sunglasses, a necktie). He wears them, builds a peg-rail wardrobe on the hut wall once he has a few, and changes outfits when the weather asks for it or just because.
+- **A radio.** A very rare find. Mostly static, but about three times a day a signal comes through for a minute or three, and what's on varies wildly (18 kinds of broadcast, from football and opera to a numbers station), each with its own reaction.
+- **Halloween and Easter.** A carved coconut lantern and bats in the last week of October. Painted pebble eggs, a forgetful egg hunt and palm-leaf bunny ears at Easter.
+- **Candle light.** The hut window glows faintly with a flickering candle when he's inside at night, and the lantern by the door flickers too, instead of a flat light.
+- **A bit of grass** in a few sparse patches on the sand.
+- **Oddities wash ashore.** Very rarely (each under 1% a day) something from a lost container turns up: a toy brick he steps on, one flip-flop, a soggy teddy bear, a toy dinosaur, a cassette tape, a snow globe, a puzzle cube or a coffee mug.
+- **Weather of its own.** No longer tied to your CPU: dry about 98% of the daytime, with grey spells now and then, a shower about once a week and a storm about three times a month (dark clouds rolling in, lightning and thunder, big waves crashing on the beach, and he takes shelter).
+- **Big fish fight back.** 21 new species (44 in all), from goatfish to wahoo, sailfish and a very rare blue marlin. Heavy ones are a battle of a few minutes: the fish takes line, he pumps it back, some jump, and the heavier it is, the likelier it gets away.
+- **He talks to himself** now and then: something funny or random.
+- **Every island has its own size,** somewhere between 82% and full size (no longer based on free disk space).
+- **Wildlife passing by.** In the daytime, now and then: flying fish, frigatebirds, boobies plunging into the sea, tropicbirds, terns over the fish schools and jellyfish near the shore. Rarely a manta ray leaps, and on some days a whale blows far out. Never many at once: it's still a remote island.
+- **Dolphins.** Very rarely (fewer than 1 day in 100) a pod of dolphins swims in to one tip of the island and plays there for a minute: leaping, and one pokes its head out of the water to say hello. He runs to the shore, waves back and cheers. It goes in the logbook.
+- **Fixed:** the birdhouse in the palm flickered at night. The sleeping parrot kept being sent home, arriving and falling asleep again, several times a second. Now it just sleeps.
+
 ## 1.0.3 (2026-12-16)
 
 - **Things in the sky.** Now and then, by day, something crosses the sky: about once or twice a day in winter, two or three times in summer. Mostly a jet high up leaving a contrail; sometimes a small plane towing a banner, geese in a V (mostly spring and autumn), a helicopter that stops over the island for a moment, a hot-air balloon or an airship. Very rarely, something that isn't from around here.

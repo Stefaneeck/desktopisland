@@ -35,7 +35,7 @@ CW.guy = (function () {
 
   const guy = {
     x: 0, face: 1, pose: { ...P.stand }, target: { ...P.stand }, rate: 10,
-    beardOverride: null, prop: null, bobber: null, bed: null, eyesClosed: false, mouth: false,
+    beardOverride: null, wear: {}, prop: null, bobber: null, bed: null, eyesClosed: false, mouth: false,
     walkPh: 0, jitter: 0, blinkT: 3, rodA: 40, hop: 0, lookUp: false,
     // hidden: inside the hut. free: may leave the sand (raft, swimming). catch: the fish in his hands.
     // dish: what he is cooking or eating {id, fish, cook}.
@@ -140,17 +140,21 @@ CW.guy = (function () {
       g.px(Math.round(cx + dx * f - 0.5), Math.round(cy + dy), c);
     };
     // A treasure on his head (captain's hat, crown) beats the season's hat.
-    const hat = guy.hat, santa = env.season.santa && !hat;
+    // Clothes he found (cap, straw hat, woolly hat) beat Santa's; a treasure beats those, just for its moment.
+    const hat = guy.hat, cloth = hat ? null : (guy.wear || {}).head, santa = env.season.santa && !hat && !cloth;
+    const CAP = [40, 110, 200], STRAW = [226, 196, 120], WOOL = [200, 50, 60], CUFF = [240, 240, 236];
     const NAVY = [28, 36, 70], GOLD = [246, 204, 60];
     for (let j = 0; j < HEAD.length; j++) for (let i = 0; i < HEAD[j].length; i++) {
       const ch = HEAD[j][i];
       if (ch === '.') continue;
       if (hat && ch === 'b') { put(i, j, g.lit(hat === 'crown' ? GOLD : NAVY)); continue; }
+      if (cloth && ch === 'b') { put(i, j, g.lit(cloth === 'cap' ? CAP : cloth === 'strawhat' ? STRAW : CUFF)); continue; }
       if (santa && ch === 'b') { put(i, j, g.lit(COL.hatW)); continue; }
       put(i, j, pal[ch]);
     }
     put(6, 3, pal.s); // nose
-    if (env.season.shades && !guy.eyesClosed) { put(3, 2, g.lit(COL.shades)); put(4, 2, g.lit(COL.shades)); put(5, 2, g.lit(COL.shades)); }
+    if ((guy.wear || {}).face === 'heartshades' && !guy.eyesClosed) { const p = g.lit([240, 80, 140]); put(3, 2, p); put(4, 2, g.lit([170, 50, 100])); put(5, 2, p); put(5, 1, p); }
+    else if (env.season.shades && !guy.eyesClosed) { put(3, 2, g.lit(COL.shades)); put(4, 2, g.lit(COL.shades)); put(5, 2, g.lit(COL.shades)); }
     // Beard.
     const stage = guy.beardOverride != null ? guy.beardOverride : env.beard;
     const bc = g.lit(stage >= 5 ? g.mix(COL.beard, COL.beardOld, 0.35) : COL.beard);
@@ -168,6 +172,26 @@ CW.guy = (function () {
       for (let i = 0; i < 6; i++) put(i, 0, y);
       put(0, -1, y); put(2, -1, y); put(5, -1, y); put(2, -2, y);
       put(1, 0, g.lit([214, 40, 60])); put(4, 0, g.lit([60, 120, 220]));
+    } else if (cloth === 'cap') {
+      const b = g.lit(CAP), d = g.lit([28, 74, 140]);
+      for (let i = 0; i < 6; i++) put(i, 0, b);
+      for (let i = 1; i < 5; i++) put(i, -1, b);
+      put(6, 1, d); put(7, 1, d);
+    } else if (cloth === 'strawhat') {
+      const st = g.lit(STRAW), dk = g.lit([190, 158, 90]), r = g.lit([180, 50, 40]);
+      for (let i = -2; i < 9; i++) put(i, 1, i < 0 || i > 6 ? dk : st);
+      for (let i = 0; i < 6; i++) put(i, 0, r);
+      for (let i = 1; i < 5; i++) { put(i, -1, st); put(i, -2, i === 1 || i === 4 ? dk : st); }
+    } else if (cloth === 'beanie') {
+      const r = g.lit(WOOL), w = g.lit(CUFF);
+      for (let i = 0; i < 6; i++) put(i, 0, r);
+      for (let i = 1; i < 5; i++) put(i, -1, r);
+      put(2, -2, w); put(3, -2, w);
+    } else if (env.season.easterSunday && !hat) {
+      // Easter Sunday: bunny ears folded from palm leaves (the band stays on).
+      const l = g.lit([96, 170, 70]), d = g.lit([60, 124, 50]);
+      for (const i of [1, 3]) { put(i, 0, d); put(i, -1, l); put(i, -2, l); put(i, -3, d); }
+      put(-1, 1, g.lit(COL.bandDk)); put(-2, 1, g.lit(COL.band));
     } else if (santa) {
       const r = g.lit(COL.hat), w = g.lit(COL.hatW);
       for (let i = 0; i < 6; i++) put(i, 0, r);
@@ -192,8 +216,21 @@ CW.guy = (function () {
     const J = guy.joints();
     const skin = g.lit(COL.skin), skinDk = g.lit(COL.skinDk), sh = g.lit(COL.shorts), shDk = g.lit(COL.shortsDk);
     const rot = Math.abs(guy.pose.rot) > 45;
+    // A shirt he found: torso colour by pattern, short sleeves.
+    const wear = guy.wear || {}, top = wear.top;
+    const TOPS = { tshirt: [236, 236, 230], hawaii: [214, 60, 50], stripes: [236, 236, 230] };
+    const shirt = (s, o) => {
+      const i = Math.floor(s), j = Math.round(o * 2);
+      let c = TOPS[top];
+      if (top === 'stripes' && i % 2) c = [40, 50, 110];
+      if (top === 'hawaii' && (i * 2 + j * 3 + 20) % 5 === 0) c = [250, 214, 60];
+      return g.lit(o < -1 ? g.mix(c, [0, 0, 0], 0.22) : c);
+    };
+    const sleeve = top ? (top === 'stripes' ? [40, 50, 110] : TOPS[top]) : null;
+    const halfway = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     // Far limbs (darker).
     limb(J.sh, J.e2, skinDk, 1); limb(J.e2, J.h2, skinDk, 1);
+    if (sleeve) limb(J.sh, halfway(J.sh, J.e2), g.lit(g.mix(sleeve, [0, 0, 0], 0.22)), 1);
     limb(J.hip, J.k2, shDk, 2); limb(J.k2, J.f2, skinDk, 1);
     g.px(J.f2[0] + guy.face * (rot ? 0 : 1), J.f2[1] + (rot ? -1 : 0), skinDk);
     // Torso: shorts at the bottom, skin above.
@@ -203,7 +240,16 @@ CW.guy = (function () {
       for (let o = -1.5; o <= 1.5; o += 0.5) {
         const x = J.hip[0] + ux * s - uy * o, y = J.hip[1] + uy * s + ux * o;
         const front = o * guy.face * (rot ? 0 : 1) > 0.9;
+        if (top && s >= 2 && s <= len - 1) { g.px(Math.round(x), Math.round(y), shirt(s, o)); continue; }
         g.px(Math.round(x), Math.round(y), s < 2 ? (front ? shDk : sh) : (front ? skin : s > len - 1 ? skin : (o < -1 ? skinDk : skin)));
+      }
+    }
+    if (wear.neck === 'tie') {
+      // Down the front of his chest, shirt or no shirt.
+      const fo = (rot ? 0 : guy.face) * 1.25;
+      for (let k = 0; k < 4; k++) {
+        const s = len - 1.5 - k;
+        g.px(Math.round(J.hip[0] + ux * s - uy * fo), Math.round(J.hip[1] + uy * s + ux * fo), g.lit(k === 0 ? [140, 20, 30] : [190, 30, 40]));
       }
     }
     // Near leg.
@@ -215,6 +261,7 @@ CW.guy = (function () {
     // Near arm + props.
     drawProp(J, env, true);
     limb(J.sh, J.e1, skin, 1); limb(J.e1, J.h1, skin, 1);
+    if (sleeve) limb(J.sh, halfway(J.sh, J.e1), g.lit(sleeve), 1);
     drawProp(J, env, false);
     guy.headTop = [J.head[0], J.head[1] - 4];
     CW.fx.drawBubble(J.head[0], J.head[1] - 5);

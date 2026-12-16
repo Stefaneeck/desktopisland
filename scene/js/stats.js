@@ -31,6 +31,7 @@ CW.stats = (function () {
   // Preview: ?daynight=0 keeps it daytime (as the tray menu's "Day and night" switch does).
   if (q.get('daynight') === '0' && CW.config) CW.config.dayNight = false;
   // Preview: ?rain=0.7 makes it rain (a shower, not the CPU storm); ?rainbow=1 is just after one.
+  s.wxForce = ['cloudy', 'rain', 'storm'].includes(q.get('wx')) ? q.get('wx') : null; // preview: ?wx=storm
   s.rainForce = q.has('rain') ? Math.max(0, Math.min(1, num('rain', 0.7))) : null;
   s.rainbow = q.has('rainbow');
 

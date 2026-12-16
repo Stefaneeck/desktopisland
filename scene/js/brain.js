@@ -262,6 +262,73 @@ CW.brain = (function () {
     return 'lost';
   }
 
+  // A heavy fish: a battle of minutes. It takes line, he pumps it back, some kinds jump, now and then they both
+  // rest; on its runs it pulls him to the water's edge. Whether he loses it depends on its weight (F.battle).
+  // Returns the seconds it took, or 'lost'.
+  function* bigFight(c, bt, safe, forceLose) {
+    const guy = G(), w = W(), wl = Math.round(w.wl), side = guy.face, b = guy.bobber;
+    const lostAt = forceLose ? bt.secs * rnd(0.3, 0.5) : !safe && Math.random() < bt.lose ? bt.secs * rnd(0.4, 0.92) : null;
+    const cur = B.cur, prio0 = cur ? cur.prio : 0;
+    if (cur) cur.prio = Math.max(prio0, 4.5); // not even lunch gets him off this one
+    b.fish = null; b.under = true; b.tight = true;
+    let far = 0.7, phase = 'run', pt = 0, plen = rnd(4, 7), talk = rnd(6, 10), jump = null, jumped = false, end = 0;
+    say(pick(['WHOA! A BIG ONE!', 'ITS HEAVY!', 'THIS ONE IS HUGE!']), 1.8);
+    const LINES = { run: ['ITS TAKING LINE!', 'HOLD ON!', 'NO NO NO!', 'EASY... EASY...'], pump: ['COME ON!', 'COME TO PAPA', 'HEAVE!', 'GOT YOU NOW'], rest: ['MY ARMS...', 'YOU WONT WIN', 'PHEW...', 'WHO IS CATCHING WHO?'] };
+    try {
+      yield* wait(bt.secs + 90, (t, dt) => {
+        if (lostAt != null && t >= lostAt) return false;
+        const tired = t > bt.secs * 0.8; // by now the fish tires and he wins the line back
+        if (tired && far < 0.04 && !jump) { end = t; return false; }
+        pt += dt;
+        if (!jump && pt > plen) {
+          pt = 0;
+          const r = Math.random();
+          phase = tired ? (r < 0.8 ? 'pump' : 'rest') : r < 0.4 ? 'run' : r < 0.8 ? 'pump' : 'rest';
+          plen = phase === 'rest' ? rnd(3, 6) : rnd(5, 10);
+          if (bt.jumps && !tired && Math.random() < 0.3) jump = { t: 0, h: rnd(8, 13) };
+        }
+        if (jump) {
+          if (jump.t === 0) { FX().splash(b.x, wl + 2, 6); say(jumped ? pick(['THERE IT IS AGAIN!', 'LOOK AT IT GO!']) : pick(['LOOK AT THE SIZE OF IT!', 'A ' + c.name + '!']), 1.8); }
+          jump.t += dt;
+          const u = Math.min(1, jump.t / 1.1);
+          b.fish = c; b.under = false; b.y = wl + 3 - Math.round(4 * jump.h * u * (1 - u));
+          if (u >= 1) { FX().splash(b.x, wl + 2, 7); b.fish = null; b.under = true; b.y = wl + 3; jump = null; jumped = true; }
+        }
+        const k = phase === 'run' ? 1 : phase === 'pump' ? 0.6 : 0.2;
+        if (phase === 'run') far = Math.min(1.3, far + dt * 0.05);
+        else if (phase === 'pump') far = Math.max(0, far - dt * (tired ? 0.08 : 0.045) * (Math.sin(t * 3) > -0.2 ? 1 : 0.2));
+        // A run drags him toward the water; pumping he steps back again.
+        const edge = side > 0 ? w.shoreR - 2 : w.shoreL + 2;
+        if (phase === 'run' && Math.abs(edge - guy.x) > 0.5) guy.x += Math.sign(edge - guy.x) * dt * 1.2;
+        if (phase === 'pump' && Math.random() < dt * 0.4) guy.x -= side * 0.5;
+        guy.x = w.clampX(guy.x); guy.face = side;
+        b.x = guy.x + side * (8 + far * 32) + Math.sin(t * 5) * k;
+        guy.rodA = 38 + (phase === 'rest' ? 10 : 0) + Math.sin(t * (phase === 'run' ? 15 : 6)) * (3 + 5 * k);
+        const pump = phase === 'pump' ? Math.sin(t * 3) : 0;
+        guy.setPose('stand', { lean: -12 - 8 * k + pump * 6, head: phase === 'rest' ? 10 : -4, a1s: 72 + pump * 18, a1e: 30, a2s: 64 + pump * 18, a2e: 34, l1h: 16, l1k: 12, l2h: -20, l2k: 6 });
+        guy.jitter = phase === 'run' ? 0.7 : phase === 'pump' ? 0.3 : 0;
+        if (Math.random() < dt * (phase === 'run' ? 1.2 : 0.4)) FX().splash(b.x + rnd(-2, 2), wl + 2, phase === 'run' ? 3 : 1);
+        if ((talk -= dt) < 0) { talk = rnd(9, 16); say(pick(LINES[phase]), 1.6); }
+      });
+    } finally {
+      guy.jitter = 0;
+      if (cur) cur.prio = prio0;
+    }
+    if (lostAt == null) return end || bt.secs;
+    guy.bobber = null; guy.rodA = 80;
+    say(pick(['NOOOO!', 'THE LINE SNAPPED!', 'IT THREW THE HOOK!']), 2);
+    yield* hold('sit', 2.5, null, { lean: -16, head: -10 }); // on his backside in the sand
+    yield* hold('slump', 3, null, { head: 12 });
+    say(pick(['IT WAS HUGE...', 'NEXT TIME, FISH', 'ALL THAT FOR NOTHING']), 2.2);
+    yield* hold('slump', 2.5);
+    const mins = Math.max(1, Math.round(lostAt / 60));
+    const after = jumped ? pick(['It jumped once and I saw how big it was. That hurts the most.', 'My arms are still shaking.']) : pick(['My arms are still shaking.', 'I sat in the sand and stared at the sea for a while.']);
+    JW('fish', `Fought ${jumped ? 'a ' + c.name.toLowerCase() : 'something huge'} for ${mins === 1 ? 'a minute' : mins + ' minutes'} and then it got away. ${after}`, { id: c.id, how: 'lost' });
+    log(`a ${c.id} of ${c.kg} kg got away after ${Math.round(lostAt)} s`);
+    if (CW.shark) CW.shark.mishap('lost');
+    return 'lost';
+  }
+
   // One cast. Returns {fish, trophy} to keep, null, or 'lost'.
   function* oneCast(mustCatch, last) {
     const guy = G(), w = W(), e = CW.env;
@@ -286,8 +353,18 @@ CW.brain = (function () {
     CW.stats.fish = null; // a species forced by a preview bites once
     if (mustCatch && last && !edible(c)) c = F.roll({ force: pick(['mackerel', 'bream', 'snapper']), month });
     if (c.id === 'serpent') return yield* serpent();
-    // Reel it in: big ones fight.
+    // Reel it in: big ones fight; heavy ones are a battle of minutes (bigFight).
     const sp = F.byId[c.id], fight = 0.8 + (sp.fight || 0.4) * (0.5 + c.len / 10);
+    const qb = CW.stats.q && CW.stats.q.get('battle'); // preview: ?battle=win or ?battle=lose
+    if (qb) { c.kg = Math.max(c.kg, 30); c.len = sp.len[1]; }
+    const bt = F.battle(c);
+    if (bt) {
+      const r = yield* bigFight(c, bt, (mustCatch && last) || qb === 'win', qb === 'lose');
+      if (r === 'lost') return null;
+      c.fought = Math.max(1, Math.round(r / 60));
+      guy.bobber.fish = c; guy.bobber.under = false; guy.bobber.y = Math.round(w.wl) + 3;
+      say(pick(['GOT IT!', 'YES! YES!', 'GOTCHA!']), 1.6);
+    } else {
     guy.bobber.tight = true; guy.bobber.fish = c;
     let sp2 = 0;
     yield* wait(fight, (t) => {
@@ -316,6 +393,7 @@ CW.brain = (function () {
       else if (c.len >= 9) JW('fish', `A big one got away. ${pick(['It was THIS big.', 'Snapped the line clean off.', 'I saw it jump.'])}`, { id: c.id, how: 'lost' });
       if (CW.shark && !shark) CW.shark.mishap('lost');
       return null;
+    }
     }
     yield* wait(1.2, (t) => {
       guy.bobber.x += (guy.x + guy.face * 9 - guy.bobber.x) * Math.min(1, t * 0.2);

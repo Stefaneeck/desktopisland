@@ -112,3 +112,15 @@ test('two pets at most: with two friends the third kind stays away; an older sav
   assert.strictEqual(old.fish.trust, 0);
   assert.strictEqual(L.trim(old).length, 0);
 });
+
+test('a parrot asleep in its house stays asleep all night (it used to flicker between sleeping and arriving)', () => {
+  const CW = require('./load.js').CW;
+  CW.world = { palm: { x: 100, y: 200 } };
+  CW.island = { trunkAt: () => 100 };
+  CW.guy = { x: 0 };
+  const P = CW.pets, home = P.birdhouse();
+  const b = { x: home.perch.x, y: home.perch.y, state: 'sleep', t: 0, dur: 20, dir: 1 };
+  const states = new Set();
+  for (let i = 0; i < 30; i++) { P.stepBird(b, 1 / 15, { dark: 1, storm: 0, t: i / 15 }); states.add(b.state); }
+  assert.deepStrictEqual([...states], ['sleep']);
+});

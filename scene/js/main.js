@@ -45,12 +45,13 @@ CW.main = (function () {
     env.sunX = sx(env.sun.az); env.sunY = hy - env.sun.alt * k;
     env.moonX = sx(env.moon.az); env.moonY = hy - env.moon.alt * k;
     env.tide = M.tide(now);
-    const wx = M.weather(st.cpuEma);
-    env.wind = wx.wind; env.storm = wx.storm;
-    // Now and then a rain shower (mapping.js); rainAfter = minutes since it stopped (for the rainbow).
-    const sh = st.rainForce != null || st.rainbow ? { rain: st.rainForce || 0, after: st.rainbow ? 1.5 : null } : M.rainAt(now);
+    // Weather, random but decided by the date (mapping.js): mostly fair with a breeze, now and then a grey spell,
+    // a shower or a storm. rainAfter = minutes since a shower stopped (for the rainbow).
+    const sk = st.wxForce ? M.forcedSky(st.wxForce) : M.skyAt(now);
+    env.wind = sk.wind; env.storm = sk.storm;
+    const sh = st.rainForce != null || st.rainbow ? { rain: st.rainForce || 0, after: st.rainbow ? 1.5 : null } : { rain: sk.rain, after: sk.after };
     env.rain = sh.rain; env.rainAfter = sh.after;
-    env.overcast = Math.max(env.storm, env.rain * 0.65);
+    env.overcast = Math.max(env.storm, env.rain * 0.65, sk.overcast);
     env.dayPart = M.dayPart(now, env.sun.alt, cfg, dn ? env.wakeH : null);
     env.season = M.season(now);
     env.beard = M.beardStage(st.current.uptimeDays);
@@ -64,7 +65,7 @@ CW.main = (function () {
     else if (a >= -6) L = g.mix(TWI, GOLD, (a + 6) / 6);
     else if (a >= -12) L = g.mix(NIGHT, TWI, (a + 12) / 6);
     else L = NIGHT;
-    const oc = Math.max(env.storm, env.rain * 0.55);
+    const oc = Math.max(env.storm, env.rain * 0.55, (env.overcast || 0) * 0.6);
     if (oc > 0) L = g.mul(L, g.mix([1, 1, 1], [0.62, 0.64, 0.72], oc));
     env.light = L;
     env.lightK = (L[0] + L[1] + L[2]) / 3;
@@ -85,6 +86,11 @@ CW.main = (function () {
     CW.sea.update(dt, env);
     if (CW.shark) CW.shark.update(dt, env);
     if (CW.flyby) CW.flyby.update(dt, env);
+    if (CW.dolphins) CW.dolphins.update(dt, env);
+    if (CW.wild) CW.wild.update(dt, env);
+    if (CW.talk) CW.talk.update(dt, env);
+    if (CW.waves) CW.waves.update(dt, env);
+    if (CW.holiday) CW.holiday.update(dt, env);
     CW.island.update(dt, env);
     CW.brain.update(dt, env);
     CW.guy.update(dt, env);
@@ -98,12 +104,15 @@ CW.main = (function () {
     if (CW.flyby) CW.flyby.drawOver(env);
     CW.island.drawBack(env);
     CW.finds.draw(env);
+    if (CW.holiday) CW.holiday.draw(env);
     CW.pets.drawBack(env);
     CW.brain.drawWorld(env);
     CW.guy.draw(env);
     CW.brain.drawFront(env);
     CW.island.drawFront(env);
     CW.pets.drawFront(env);
+    if (CW.waves) CW.waves.draw(env);
+    if (CW.holiday) CW.holiday.drawFront(env);
     CW.fx.draw(env);
     CW.nights.draw(env);
     CW.icons.drawPreview();

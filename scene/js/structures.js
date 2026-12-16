@@ -24,6 +24,8 @@ CW.structures = (function () {
   };
   const LAMP = [255, 214, 120];
 
+  // A flame's brightness, 0.55-1: a few uneven wobbles, so it never looks like a pulse.
+  const flicker = (t, seed) => Math.min(1, 0.78 + 0.1 * Math.sin(t * 7.3 + seed) + 0.07 * Math.sin(t * 12.9 + seed * 2) + 0.05 * Math.sin(t * 23.1 + seed * 3));
   const log = (t) => { if (CW.stats.host) window.chrome.webview.postMessage({ type: 'log', text: t }); };
   const dayKey = () => ((CW.env && CW.env.now) || new Date()).toDateString();
   const validFish = (f) => f && CW.fishLogic.byId[f.id];
@@ -55,6 +57,7 @@ CW.structures = (function () {
       S.preview = true;
       S.finds = FL.normalize(null);
       for (const part of q.get('finds').split('.')) { const [k, v] = part.split(':'); if (FL.add(S.finds, k, parseInt(v, 10) || 1)) S.finds.chest = true; }
+      if (FL.ITEMS.filter((it) => it.cloth && S.finds.have[it.id]).length >= 2) S.finds.wardrobe = true;
     }
     // Salvage on his pile, and the animals he is making friends with.
     const SL = CW.salvageLogic, PT = CW.petLogic;
@@ -356,7 +359,15 @@ CW.structures = (function () {
       }
       const wx = x1 - 7, wy = eave + 5;
       g.rect(wx - 1, wy - 1, 7, 7, P.frame);
-      g.rect(wx, wy, 5, 5, S.inside && env.dark > 0.3 ? g.pack(LAMP) : P.glass);
+      if (S.inside && env.dark > 0.3) {
+        // A candle inside: a dim, living glow, brightest low in the left pane where the flame sits.
+        const k = flicker(env.t, 1);
+        for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+          const near = 1 - Math.min(1, Math.hypot(x - 1, y - 3.5) / 5);
+          g.px(wx + x, wy + y, g.pack(g.mix([34, 24, 18], LAMP, (0.18 + 0.5 * near) * k)));
+        }
+        g.px(wx + 1, wy + 3, g.pack(g.mix([255, 170, 80], [255, 236, 170], k > 0.85 ? 1 : 0.4)));
+      } else g.rect(wx, wy, 5, 5, P.glass);
       g.rect(wx + 2, wy, 1, 5, P.frame); g.rect(wx, wy + 2, 5, 1, P.frame);
       g.rect(c - 5, fl + 2, 10, 1, P.plankDk);
     }
@@ -364,7 +375,7 @@ CW.structures = (function () {
     if (n >= 7) {
       g.rect(c - 8, eave + 2, 1, 2, P.dark);
       g.rect(c - 9, eave + 4, 3, 3, P.frame);
-      g.px(c - 8, eave + 5, env.dark > 0.2 ? g.pack(LAMP) : g.lit([200, 170, 110]));
+      g.px(c - 8, eave + 5, env.dark > 0.2 ? g.pack(g.mix([200, 120, 50], LAMP, flicker(env.t, 7))) : g.lit([200, 170, 110]));
     }
     drawLookout(env, P, gy);
     if (h.flooded) waterOver(x0 - 6, x1 + 10, Math.round(w.wl) + 12);
@@ -574,8 +585,8 @@ CW.structures = (function () {
   S.drawFront = function (env) {
     if (!S.st) return;
     const h = S.sites.hut, n = S.st.st.hut, w = CW.world, guy = CW.guy;
-    if (n >= 7 && env.dark > 0.2) g.glow(h.x - 8, h.eave + 5, 10 + 5 * env.dark, [255, 190, 90], 0.22 + 0.35 * env.dark);
-    if (S.inside && n >= 6 && env.dark > 0.3) g.glow(h.winX, h.winY, 9, [255, 200, 110], 0.3);
+    if (n >= 7 && env.dark > 0.2) { const k = flicker(env.t, 7); g.glow(h.x - 8, h.eave + 5, 9 + 4 * env.dark * k, [255, 190, 90], (0.16 + 0.3 * env.dark) * k); }
+    if (S.inside && n >= 6 && env.dark > 0.3) { const k = flicker(env.t, 1); g.glow(h.winX - 1, h.winY + 1, 5 + 2 * k, [255, 180, 90], 0.1 + 0.08 * k); }
     if (S.raftLive && !S.raftLive.gone) waterOver(S.raftLive.x - 11, S.raftLive.x + 13, Math.round(w.wl) + 16);
     if (guy.swim) waterOver(guy.x - 10, guy.x + 10, Math.round(w.wl) + 12);
   };

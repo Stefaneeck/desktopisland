@@ -11,6 +11,10 @@
     seaglass: 'PRETTY', starfish: 'HI LITTLE GUY', conch: 'I HEAR THE SEA', float: 'A GLASS FLOAT',
     coin: 'GOLD!', duck: 'SQUEAK!', compass: 'NORTH... THERE', watch: 'TICK TOCK', shipbottle: 'HOW DID THEY?',
     bell: 'DING!', map: 'X MARKS THE SPOT', pearl: 'SHINY!', hat: 'AYE AYE!', crown: 'A CROWN!',
+    brick: 'OUCH! STEPPED ON IT', flipflop: 'NOW I NEED THE OTHER ONE', teddy: 'HELLO MR WET', dino: 'RAWR!',
+    cassette: 'NO PLAYER...', snowglobe: 'SNOW!', cube: 'I WILL SOLVE IT. ONE DAY.', mug: 'WORLDS BEST DAD',
+    radio: 'A RADIO! HELLO WORLD?', tshirt: 'A CLEAN SHIRT!', hawaii: 'ALOHA!', stripes: 'OOH LA LA', cap: 'SPORTY', strawhat: 'PROPER ISLAND HAT',
+    beanie: 'FOR... WINTER?', heartshades: 'OH YES', tie: 'FOR MEETINGS',
   };
 
   function* toChest(lid) {
@@ -67,6 +71,30 @@
         yield* hold('cheer', 2.5);
         guy.hat = null; guy.prop = 'find';
       }
+      if (it.cloth) {
+        // Clothes go straight on, not in the chest.
+        const r = st.addFind(id);
+        if (CW.journal) CW.journal.add('find', CW.journalLogic.findLine(id), { id, tier: it.tier, first: !!(r && r.first) });
+        c.outfit = { ...(c.outfit || {}), [it.cloth]: id }; c.held = null; st.save();
+        guy.prop = null; guy.findId = null; guy.wear = c.outfit;
+        yield* hold('crouch', 1.2);
+        say(pick(['HOW DO I LOOK?', 'FITS!', 'STYLISH', 'LOOKING SHARP']), 2);
+        yield* hold('cheer', 2.2);
+        yield* hold('stand', 1.5, null, { a1s: 30, a1e: 90, head: -10 });
+        // More than one thing to wear: he needs a wardrobe.
+        const clothes = FL.ITEMS.filter((x) => x.cloth && c.have[x.id]).length;
+        if (!c.wardrobe && clothes >= 2 && st.st.st.hut >= 6 && !st.sites.hut.flooded) {
+          say('I NEED A WARDROBE', 1.8);
+          yield* walkTo(FD.wardrobeX());
+          guy.face = 1; guy.prop = 'hammer';
+          yield* hammer(rnd(5, 8), 'stand');
+          guy.prop = null; c.wardrobe = true; st.save();
+          if (CW.journal) CW.journal.add('find', 'Hammered a few pegs into the hut wall. I have a wardrobe now. Very civilised.', { id, tier: it.tier });
+          say(pick(['VERY CIVILISED', 'A PROPER WARDROBE']), 2);
+          yield* hold('stand', 1.5);
+        }
+        return;
+      }
       if (!c.chest) {
         // The first find: he needs somewhere to keep things.
         yield* walkTo(FD.chestX() + 6);
@@ -91,6 +119,38 @@
       guy.findId = null; guy.hat = null;
     }
   };
+  // Changing clothes: when the weather asks for it, and now and then just because.
+  const DRESS_SAY = {
+    shades: ['TOO DARK FOR SHADES', 'NO SUN NO SHADES'], hot: ['TOO HOT FOR WOOL', 'PHEW. HAT OFF.'],
+    rain: ['A HAT FOR THE RAIN', 'KEEP MY HEAD DRY'], sun: ['SUN HAT TIME', 'THAT SUN!'],
+    cosy: ['WOOLLY HAT FOR THE NIGHT', 'COSY'], whim: ['TIME FOR A CHANGE', 'NEW LOOK', 'WHAT TO WEAR...'],
+  };
+  let lastDress = Date.now();
+  const dressWhy = (e) => {
+    const c = S().finds;
+    if (!c || !FL.ITEMS.some((it) => it.cloth && c.have[it.id]) || CW.stats.q.get('wear') != null) return null;
+    const why = FL.misfit(c.outfit, c.have, FD.wx(e));
+    if (why) return why;
+    return FD.hasWardrobe() && Date.now() - lastDress > 3 * 3600e3 ? 'whim' : null;
+  };
+  A.dress = function* () {
+    const guy = G(), st = S(), c = st.finds, e = CW.env, why = dressWhy(e);
+    if (!why) return;
+    lastDress = Date.now();
+    say(pick(DRESS_SAY[why]), 1.8);
+    if (FD.hasWardrobe()) {
+      yield* walkTo(FD.wardrobeX() + 1);
+      guy.face = -1;
+      yield* hold('stand', rnd(2.5, 4), (t) => { guy.target.a1s = 120 + Math.sin(t * 7) * 25; guy.target.head = -4; });
+    } else yield* hold('stand', 1.5, (t) => { guy.target.a1s = 150 + Math.sin(t * 6) * 15; });
+    let next = FL.suit(c, FD.wx(e));
+    if (why === 'whim') for (let i = 0; i < 4 && JSON.stringify(next) === JSON.stringify(c.outfit || {}); i++) next = FL.suit(c, FD.wx(e));
+    c.outfit = next; guy.wear = next; st.save();
+    yield* hold('stand', 1.5, null, { a1s: 30, a1e: 90, head: -10 });
+    if (why === 'whim' || Math.random() < 0.4) say(pick(['HOW DO I LOOK?', 'BETTER', 'THAT IS THE ONE']), 1.6);
+    yield* hold('stand', 1);
+  };
+  B.addCalm('dress', 3, (e) => { const why = dressWhy(e); return !why ? 0 : why === 'whim' ? 3 : 40; }, 2);
   B.addCalm('beachcomb', 3, (e) => {
     const c = S().finds;
     return c && ((c.drift && c.drift.landed) || c.held) && e.dark < 0.6 && e.storm < 0.4 ? 40 : 0;

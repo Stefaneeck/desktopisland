@@ -135,6 +135,16 @@ CW.island = (function () {
       g.line(x + 1, y, x + 1 + sway, y - 4, P.grass);
       g.line(x + 2, y, x + 3 + sway, y - 2, P.grassDk);
     }
+    // A few low patches of sparse grass on the upper sand.
+    const patches = [[-0.52, 5], [-0.06, 4], [0.27, 6], [0.68, 4]];
+    patches.forEach(([f, n], pi) => {
+      const x0 = Math.round(w.cx + f * w.visHalf);
+      for (let k = 0; k < n; k++) {
+        const x = x0 + Math.round((g.hash(pi * 31 + k) - 0.5) * 12), y = w.groundY(x);
+        const h = 1 + Math.floor(g.hash(pi * 17 + k * 5 + 3) * 3), lean = Math.round(Math.sin(t * 2.2 + x * 0.7) * env.wind * 1.2 + env.wind * 0.8);
+        g.line(x, y, x + (h > 1 ? lean : 0), y - h, (k + pi) % 2 ? P.grass : P.grassDk);
+      }
+    });
     // Shells.
     for (let i = 0; i < 4; i++) {
       const x = Math.round(w.cx + (g.hash(i + 99) * 1.6 - 0.8) * w.visHalf);

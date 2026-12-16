@@ -59,3 +59,42 @@ test('things wash up every 40-120 minutes, sooner after a storm', () => {
     assert.ok(b >= 3 && b <= 10, 'storm gap ' + b);
   }
 });
+
+test('the oddities (toy brick, teddy bear, snow globe ...) each wash up on fewer than 1 day in 100', () => {
+  const odd = L.ITEMS.filter((it) => it.odd), total = L.ITEMS.reduce((a, it) => a + it.w, 0);
+  assert.ok(odd.length >= 8);
+  const perDay = (24 * 60) / 80; // a wash-up every 40-120 minutes
+  for (const it of odd) assert.ok((it.w / total) * perDay < 0.01, it.id + ' ' + (it.w / total) * perDay);
+});
+
+test('clothes: under 1% a day each, he dresses only from what he has, one thing per slot', () => {
+  const total = L.ITEMS.reduce((a, it) => a + it.w, 0), clothes = L.ITEMS.filter((it) => it.cloth);
+  assert.ok(clothes.length >= 8);
+  for (const it of clothes) assert.ok((it.w / total) * 18 < 0.01, it.id);
+  assert.deepEqual(L.dress({ have: {} }, () => 0), {});
+  const c = { have: { hawaii: 1, tshirt: 1, cap: 1, coin: 3 } };
+  for (let i = 0; i < 50; i++) {
+    const o = L.dress(c);
+    assert.ok(!o.face && !o.neck);
+    if (o.top) assert.ok(['hawaii', 'tshirt'].includes(o.top));
+    if (o.head) assert.equal(o.head, 'cap');
+  }
+  // A saved outfit keeps only clothes he owns, in their own slot.
+  const n = L.normalize({ have: { hawaii: 1, cap: 1 }, outfit: { top: 'hawaii', head: 'tie', face: 'heartshades', neck: 'coin' } });
+  assert.deepEqual(n.outfit, { top: 'hawaii' });
+});
+
+test('the weather decides what he wears: his chosen outfit always suits it', () => {
+  const all = { have: {} };
+  for (const it of L.ITEMS) if (it.cloth) all.have[it.id] = 1;
+  const kinds = [{ have: all.have }, { have: { beanie: 1 } }, { have: { cap: 1, heartshades: 1 } }, { have: { tshirt: 1, beanie: 1, strawhat: 1 } }];
+  for (const c of kinds) for (let i = 0; i < 300; i++) {
+    const wx = { dark: Math.random(), rain: Math.random() < 0.3 ? Math.random() : 0, sun: Math.random() < 0.4 };
+    if (wx.sun) wx.dark = 0;
+    const o = L.suit(c, wx);
+    assert.equal(L.misfit(o, c.have, wx), null, JSON.stringify({ c, wx, o }));
+  }
+  assert.equal(L.misfit({ face: 'heartshades' }, { heartshades: 1 }, { dark: 0.8, rain: 0 }), 'shades');
+  assert.equal(L.misfit({ head: 'beanie' }, { beanie: 1 }, { dark: 0, rain: 0, sun: true }), 'hot');
+  assert.equal(L.misfit({}, { cap: 1 }, { dark: 0.1, rain: 0.6 }), 'rain');
+});

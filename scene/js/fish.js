@@ -10,22 +10,43 @@ CW.fishLogic = (function () {
     { id: 'snapper', name: 'SNAPPER', tier: 'common', w: 12, len: [6, 9], kg: [1, 5], belly: [240, 150, 120], back: [196, 62, 58], ratio: 0.42 },
     { id: 'mullet', name: 'MULLET', tier: 'common', w: 10, len: [5, 8], kg: [0.4, 2.5], belly: [218, 222, 226], back: [104, 116, 128], ratio: 0.34 },
     { id: 'garfish', name: 'GARFISH', tier: 'common', w: 8, len: [8, 10], kg: [0.2, 1], belly: [214, 228, 216], back: [56, 136, 112], ratio: 0.18, bill: true },
+    { id: 'butterfly', name: 'BUTTERFLYFISH', tier: 'common', w: 7, len: [3, 4], kg: [0.1, 0.3], belly: [250, 236, 120], back: [240, 200, 40], ratio: 0.62 },
+    { id: 'goatfish', name: 'GOATFISH', tier: 'common', w: 8, len: [5, 7], kg: [0.2, 1.5], belly: [236, 226, 200], back: [220, 180, 70], ratio: 0.3, stripes: true },
+    { id: 'rabbitfish', name: 'RABBITFISH', tier: 'common', w: 7, len: [5, 7], kg: [0.3, 1.5], belly: [200, 200, 170], back: [120, 124, 90], ratio: 0.45, spots: true },
+    { id: 'emperor', name: 'EMPEROR', tier: 'common', w: 8, len: [6, 9], kg: [0.8, 6], belly: [226, 214, 190], back: [150, 120, 90], ratio: 0.42 },
+    { id: 'jack', name: 'BLUEFIN JACK', tier: 'common', w: 8, len: [6, 9], kg: [0.5, 6], belly: [214, 222, 230], back: [60, 110, 170], ratio: 0.42, fight: 1.4 },
+    { id: 'skipjack', name: 'SKIPJACK', tier: 'common', w: 6, len: [7, 10], kg: [1, 8], belly: [220, 226, 232], back: [40, 60, 110], ratio: 0.36, stripes: true, finlets: true, fight: 1.5 },
+    { id: 'milkfish', name: 'MILKFISH', tier: 'common', w: 5, len: [8, 11], kg: [1, 12], belly: [222, 228, 234], back: [110, 130, 150], ratio: 0.3, fight: 1.6, jump: true },
     { id: 'parrot', name: 'PARROTFISH', tier: 'uncommon', w: 3, len: [6, 9], kg: [0.8, 4], belly: [240, 150, 190], back: [40, 170, 160], ratio: 0.46 },
     { id: 'grouper', name: 'GROUPER', tier: 'uncommon', w: 2.5, len: [8, 12], kg: [3, 40], belly: [196, 162, 112], back: [118, 84, 52], ratio: 0.5, spots: true, fight: 1.8 },
-    { id: 'barracuda', name: 'BARRACUDA', tier: 'uncommon', w: 2, len: [11, 15], kg: [3, 20], belly: [212, 220, 228], back: [78, 94, 110], ratio: 0.22, bars: true, fight: 2 },
-    { id: 'mahi', name: 'MAHI-MAHI', tier: 'uncommon', w: 1.6, len: [10, 14], kg: [4, 18], belly: [246, 214, 80], back: [40, 150, 96], ratio: 0.36, fight: 2 },
+    { id: 'barracuda', name: 'BARRACUDA', tier: 'uncommon', w: 2, len: [11, 15], kg: [3, 20], belly: [212, 220, 228], back: [78, 94, 110], ratio: 0.22, bars: true, fight: 2, jump: true },
+    { id: 'mahi', name: 'MAHI-MAHI', tier: 'uncommon', w: 1.6, len: [10, 14], kg: [4, 18], belly: [246, 214, 80], back: [40, 150, 96], ratio: 0.36, fight: 2, jump: true },
     { id: 'lionfish', name: 'LIONFISH', tier: 'uncommon', w: 1.4, len: [5, 7], kg: [0.3, 1.2], belly: [246, 228, 214], back: [200, 70, 50], ratio: 0.5, bands: 'lion', spines: true },
     { id: 'eel', name: 'EEL', tier: 'uncommon', w: 0.8, night: 4, len: [11, 14], kg: [0.5, 3], belly: [130, 128, 84], back: [52, 58, 40], ratio: 0.16, eel: true },
     { id: 'tuna', name: 'TUNA', tier: 'uncommon', w: 4, len: [9, 13], kg: [8, 45], belly: [206, 214, 224], back: [36, 58, 108], ratio: 0.4, finlets: true, fight: 2.2 },
     { id: 'puffer', name: 'PUFFERFISH', tier: 'uncommon', w: 3, len: [4, 5], kg: [0.3, 1.1], belly: [232, 216, 150], back: [150, 128, 70], ratio: 0.55 },
     { id: 'squid', name: 'SQUID', tier: 'uncommon', w: 2, night: 6, len: [6, 8], kg: [0.3, 1.6], belly: [240, 200, 208], back: [204, 132, 160] },
+    { id: 'trigger', name: 'TRIGGERFISH', tier: 'uncommon', w: 2, len: [5, 7], kg: [0.5, 3], belly: [220, 200, 150], back: [90, 80, 70], ratio: 0.55, spines: true },
+    { id: 'tang', name: 'BLUE TANG', tier: 'uncommon', w: 2, len: [4, 6], kg: [0.2, 0.8], belly: [90, 140, 230], back: [30, 70, 170], ratio: 0.55 },
+    { id: 'angel', name: 'ANGELFISH', tier: 'uncommon', w: 1.6, len: [4, 6], kg: [0.3, 1.5], belly: [250, 210, 60], back: [40, 90, 200], ratio: 0.65 },
+    { id: 'hogfish', name: 'HOGFISH', tier: 'uncommon', w: 2, len: [6, 9], kg: [1, 8], belly: [240, 200, 180], back: [200, 110, 100], ratio: 0.44 },
+    { id: 'bonefish', name: 'BONEFISH', tier: 'uncommon', w: 1.8, len: [7, 10], kg: [1, 6], belly: [226, 232, 238], back: [150, 160, 170], ratio: 0.3, fight: 1.8 },
+    { id: 'coraltrout', name: 'CORAL TROUT', tier: 'uncommon', w: 2, len: [7, 10], kg: [1, 10], belly: [240, 120, 100], back: [200, 50, 50], ratio: 0.4, spots: true, fight: 1.6 },
+    { id: 'moray', name: 'MORAY EEL', tier: 'uncommon', w: 1.2, night: 2.5, len: [12, 16], kg: [2, 15], belly: [150, 150, 90], back: [80, 90, 50], ratio: 0.16, eel: true, spots: true, fight: 1.6 },
+    { id: 'trevally', name: 'GIANT TREVALLY', tier: 'uncommon', w: 1.4, len: [11, 15], kg: [5, 60], belly: [200, 206, 212], back: [70, 80, 96], ratio: 0.45, fight: 2.6 },
+    { id: 'wahoo', name: 'WAHOO', tier: 'uncommon', w: 1.2, len: [12, 16], kg: [8, 45], belly: [210, 220, 232], back: [40, 80, 140], ratio: 0.2, bars: true, fight: 2.4 },
+    { id: 'cobia', name: 'COBIA', tier: 'uncommon', w: 1, len: [11, 15], kg: [6, 40], belly: [220, 214, 200], back: [70, 60, 50], ratio: 0.26, stripes: true, fight: 2.2 },
     { id: 'boot', name: 'OLD BOOT', tier: 'junk', w: 3, storm: 4, len: [4, 4], kg: [0.6, 0.9] },
     { id: 'can', name: 'TIN CAN', tier: 'junk', w: 1.5, storm: 3, len: [3, 3], kg: [0.05, 0.1] },
-    { id: 'swordfish', name: 'SWORDFISH', tier: 'rare', w: 1.6, len: [13, 17], kg: [50, 220], belly: [190, 204, 226], back: [46, 66, 120], ratio: 0.3, bill: true, fight: 3 },
+    { id: 'swordfish', name: 'SWORDFISH', tier: 'rare', w: 1.6, len: [13, 17], kg: [50, 220], belly: [190, 204, 226], back: [46, 66, 120], ratio: 0.3, bill: true, fight: 3, jump: true },
     { id: 'moonfish', name: 'MOONFISH', tier: 'rare', w: 0, night: 2.5, len: [6, 8], kg: [1, 3.5], belly: [214, 236, 255], back: [140, 184, 240], ratio: 0.7, glow: true },
     { id: 'clown', name: 'CLOWNFISH', tier: 'rare', w: 0.8, len: [3, 4], kg: [0.05, 0.15], belly: [255, 146, 44], back: [238, 108, 22], ratio: 0.5, bands: 'clown' },
     { id: 'reefshark', name: 'REEF SHARK', tier: 'rare', w: 0.6, len: [15, 18], kg: [15, 60], belly: [214, 218, 224], back: [108, 118, 132], ratio: 0.28, shark: true, fight: 3 },
+    { id: 'tarpon', name: 'TARPON', tier: 'rare', w: 0.8, len: [14, 18], kg: [20, 90], belly: [230, 236, 240], back: [110, 130, 150], ratio: 0.3, fight: 2.8, jump: true },
+    { id: 'sailfish', name: 'SAILFISH', tier: 'rare', w: 0.6, len: [14, 18], kg: [20, 80], belly: [200, 214, 236], back: [40, 60, 130], ratio: 0.26, bill: true, spines: true, fight: 3, jump: true },
+    { id: 'dogtooth', name: 'DOGTOOTH TUNA', tier: 'rare', w: 0.6, len: [13, 17], kg: [20, 100], belly: [200, 210, 220], back: [50, 70, 100], ratio: 0.36, finlets: true, fight: 3 },
     { id: 'golden', name: 'GOLDEN FISH', tier: 'veryrare', w: 0.5, len: [5, 7], kg: [1, 2.5], belly: [255, 226, 110], back: [236, 164, 30], ratio: 0.42, sparkle: true },
+    { id: 'marlin', name: 'BLUE MARLIN', tier: 'veryrare', w: 0.25, len: [17, 20], kg: [90, 400], belly: [190, 206, 230], back: [30, 50, 120], ratio: 0.28, bill: true, fight: 3.6, jump: true },
     { id: 'serpent', name: 'SEA SERPENT', tier: 'legendary', w: 0.1, len: [20, 20], kg: [999, 999] },
   ];
   const byId = {};
@@ -70,7 +91,16 @@ CW.fishLogic = (function () {
 
   const kgText = (kg) => (kg < 1 ? Math.round(kg * 1000) + 'G' : (kg >= 10 ? Math.round(kg) : kg.toFixed(1)) + 'KG');
 
-  return { SPECIES, byId, weight, roll, record, kgText };
+  // A heavy fighter (8 kg and up) is a battle of a few minutes. -> null, or {secs, lose (chance he loses it), jumps}
+  function battle(c) {
+    const s = byId[c.id];
+    if (!s || !s.fight || !(c.kg >= 8)) return null;
+    const secs = Math.round(100 + Math.min(220, c.kg * 3.5));
+    const lose = Math.min(0.6, 0.12 + c.kg / 300 + Math.max(0, s.fight - 2) * 0.05);
+    return { secs, lose: Math.round(lose * 100) / 100, jumps: !!s.jump };
+  }
+
+  return { SPECIES, byId, weight, roll, record, kgText, battle };
 })();
 
 // Drawing a catch. Horizontal, centred on (x, y), head to the right unless flipped; o.hang draws it hanging

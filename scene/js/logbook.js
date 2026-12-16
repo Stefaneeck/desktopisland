@@ -60,6 +60,9 @@
     plane: [['w.....', 'ww..w.', 'wwwwww', '...ww.'], { w: [150, 170, 196] }],
     balloon: [['.ryr.', 'ryryr', 'ryryr', '.ryr.', '..b..'], { r: [214, 64, 56], y: [246, 206, 72], b: [140, 96, 56] }],
     geese: [['k...k...', '.k.k.k.k', '..k...k.'], { k: [70, 70, 80] }],
+    whale: [['d.....d', 'dd...dd', '.ddddd.', '...d...'], { d: [70, 84, 104] }],
+    manta: [['...d...', 'ddddddd', 'd.....d'], { d: [60, 70, 90] }],
+    dolphin: [['....d..', 'dddddd.', '.bbbbdd'], { d: [92, 112, 136], b: [196, 204, 214] }],
     ufo: [['..ccc..', '.mmmmm.', 'mymymym'], { c: [150, 210, 225], m: [140, 146, 158], y: [250, 220, 90] }],
   };
   const PETPIC = {
@@ -105,6 +108,8 @@
       case 'shark': return icon('fin', W, H, S);
       case 'sky': return icon(d.id === 'balloon' ? 'balloon' : d.id === 'geese' ? 'geese' : d.id === 'ufo' ? 'ufo' : 'plane', W, H, S);
       case 'raft': return icon('raft', W, H, S);
+      case 'dolphins': return icon('dolphin', W, H, S);
+      case 'wild': return icon(d.id === 'manta' ? 'manta' : 'whale', W, H, S);
       default: return '';
     }
   }
@@ -187,8 +192,8 @@
   function ashore(m) {
     const cards = TL.ITEMS.map((it) => {
       const n = m.finds.have[it.id] | 0;
-      if (!n) return `<div class="card unknown"><span class="pic">${findPic(it.id, 4, true)}</span><span>???<br><span class="n">${esc(TIER[it.tier] || 'common')}</span></span></div>`;
-      const extra = it.id === 'map' ? (m.finds.map === 'dug' ? 'dug up' : 'not dug yet') : n > 1 ? n + ' of them' : '';
+      if (!n) return `<div class="card unknown"><span class="pic">${findPic(it.id, 4, true)}</span><span>???<br><span class="n">${esc(it.cloth ? 'clothes' : it.odd ? 'oddity' : TIER[it.tier] || 'common')}</span></span></div>`;
+      const extra = it.cloth && Object.values(m.finds.outfit || {}).includes(it.id) ? 'wearing it' : it.id === 'map' ? (m.finds.map === 'dug' ? 'dug up' : 'not dug yet') : n > 1 ? n + ' of them' : '';
       return `<div class="card"><span class="pic">${findPic(it.id, 4)}</span><span>${esc(nice(it.name))}<br><span class="n">${esc(extra)}</span></span></div>`;
     }).join('');
     const pile = SL.ITEMS.map((it) => {
@@ -295,6 +300,7 @@
     add(at(1, 15, 55), 'sky', 'A little plane flew past towing a banner: "MARRY ME SUE". I shouted "SAY YES SUE!" but it was already gone.', { id: 'banner' });
     add(at(2, 11, 30), 'sky', 'A hot-air balloon drifted over the island. I waved until it was a dot.', { id: 'balloon' });
     add(at(3, 9, 20), 'sky', 'Geese flew over in a V, honking. Even they have somewhere to be.', { id: 'geese' });
+    add(at(4, 10, 40), 'dolphins', 'Dolphins came by today! A whole family, jumping and squeaking right off the beach. One stuck its head out of the water and looked straight at me. I am sure it said hello.', {});
     add(at(0, 14, 30), 'sky', 'Something flew over today. No wings, no sound, lights all round. It stopped over the water right by the island and shone a light into the sea. Then it shot straight up and was gone. I know what I saw.', { id: 'ufo' });
     add(at(1, 16, 20), 'weather', 'A rain shower! Stood under the palm with a big leaf on my head. Then a rainbow!', { rain: true, bow: true });
     add(at(1, 17, 30), 'fish', JL.dayCatchLine({ n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 }), { id: 'day', n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 });

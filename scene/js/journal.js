@@ -67,6 +67,7 @@ CW.journalLogic = (function () {
     if (c.id === 'clown') return 'A tiny clownfish. Far too cute to keep, so back it went.';
     if (c.id === 'reefshark') return `A reef shark took the bait! About ${kg(c.kg)}. I let it go, quickly.`;
     let s = `Caught ${an(lower(c.name))}, ${kg(c.kg)}.`;
+    if (c.fought) s += ` Took ${c.fought === 1 ? 'a minute' : c.fought + ' minutes'} of fighting to get it ashore.`;
     if (rec.first) s += ' My first one!';
     else if (rec.best) s += ' Biggest one yet!';
     if (how === 'trophy') s += ' Hung it on the palm.';
@@ -80,8 +81,12 @@ CW.journalLogic = (function () {
     mullet: 'a mullet', garfish: 'a garfish', parrot: 'a parrotfish', grouper: 'a grouper', barracuda: 'a barracuda', mahi: 'a mahi-mahi', lionfish: 'a lionfish', eel: 'an eel', can: 'a tin can', clown: 'a clownfish', reefshark: 'a reef shark' };
   const MANY = { sardine: 'sardines', mackerel: 'mackerel', bream: 'sea bream', snapper: 'snappers', tuna: 'tuna', squid: 'squid', boot: 'old boots', puffer: 'pufferfish', moonfish: 'moonfish', swordfish: 'swordfish',
     mullet: 'mullet', garfish: 'garfish', parrot: 'parrotfish', grouper: 'groupers', barracuda: 'barracudas', mahi: 'mahi-mahi', lionfish: 'lionfish', eel: 'eels', can: 'tin cans', clown: 'clownfish', reefshark: 'reef sharks' };
+  // Any other species: its name from the fish list ("blue tang" -> "a blue tang", "blue tangs").
+  const spName = (id) => { const s = CW.fishLogic && CW.fishLogic.byId[id]; return s ? lower(s.name) : id; };
+  const oneOf = (id) => ONE[id] || an(spName(id));
+  const manyOf = (id) => MANY[id] || (id === 'trevally' ? 'giant trevallies' : /(fish|tuna|trout|mullet|bream)$/.test(spName(id)) ? spName(id) : spName(id) + 's');
   function dayCatchLine(d) {
-    const parts = Object.entries(d.n || {}).sort((a, b) => b[1] - a[1]).map(([id, n]) => (n === 1 ? ONE[id] || 'a fish' : n + ' ' + (MANY[id] || id)));
+    const parts = Object.entries(d.n || {}).sort((a, b) => b[1] - a[1]).map(([id, n]) => (n === 1 ? oneOf(id) : n + ' ' + manyOf(id)));
     const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || 'nothing';
     const total = Object.values(d.n || {}).reduce((a, b) => a + b, 0);
     let s = `Fishing today: ${list}.`;
@@ -90,12 +95,29 @@ CW.journalLogic = (function () {
     return s;
   }
   // Worth a line of its own: a first, a record, a trophy, a tuna or anything rarer, the golden fish and the serpent.
-  const notableCatch = (c, how, rec) => !!(rec && (rec.first || (rec.best && c.kg >= 2))) || how === 'trophy' || ['rare', 'veryrare', 'legendary'].includes(c.tier);
+  const notableCatch = (c, how, rec) => !!(rec && (rec.first || (rec.best && c.kg >= 2))) || how === 'trophy' || !!c.fought || ['rare', 'veryrare', 'legendary'].includes(c.tier);
 
   // ---- lines for the things that happen ----------------------------------------------------
   const FIND = {
     seaglass: 'Found a piece of sea glass on the beach. Smooth as a pebble.', starfish: 'A starfish washed up.',
     conch: 'Found a big conch shell. It goes TOOOOT.', float: 'A glass fishing float washed up. Not even cracked.',
+    brick: 'Stepped on a little plastic toy brick in the sand. Barefoot. It hurt more than the shark.',
+    flipflop: 'One flip-flop washed up. Just the left one. Typical.',
+    teddy: 'A soggy teddy bear washed ashore. I named him Mr Wet. He listens better than the crab.',
+    dino: 'A plastic dinosaur washed up. Now there are two of us who do not belong here.',
+    cassette: 'Found a cassette tape. No player, so I hum what I think is on it.',
+    snowglobe: 'A snow globe washed up! The first snow I have seen in years.',
+    cube: 'A puzzle cube washed up. Spent the whole afternoon on it. One side done.',
+    mug: 'A coffee mug washed up: WORLDS BEST DAD. No coffee though.',
+    radio: 'A transistor radio washed up. Still works. Mostly static out here but who knows.',
+    tshirt: 'A white T-shirt washed up. Nearly my size. First clean shirt in ages.',
+    hawaii: 'A Hawaiian shirt washed ashore. Now I finally look like I am on holiday.',
+    stripes: 'A striped shirt washed up. Very French. I said bonjour to the crab.',
+    cap: 'Found a baseball cap on the beach. I wear it backwards when nobody is looking. Nobody is ever looking.',
+    strawhat: 'A straw hat drifted in. Proper island style at last.',
+    beanie: 'A woolly hat washed up. It is 32 degrees. I am wearing it anyway.',
+    heartshades: 'Heart-shaped sunglasses! The crab is jealous. I can tell.',
+    tie: 'A necktie washed ashore. Nothing to wear it with but it feels important.',
     coin: 'A gold coin in the sand!', duck: 'A rubber duck washed up. So I am not alone after all.',
     compass: 'Found a compass. The needle points away from here.', watch: 'A pocket watch washed up. It stopped at 3:15.',
     shipbottle: 'A ship in a bottle! For once a ship came to me.', bell: "A ship's bell washed up! I will hang it under the roof.",
@@ -191,7 +213,29 @@ CW.journalLogic = (function () {
     return out.join(' ');
   }
 
-  return { MAX, normalize, add, dayNo, ofDay, byDay, dayKey, fromKey, hhmm, kg, fishLine, dayCatchLine, notableCatch, findLine, salvageLine, buildLine, raftLine, petLine, thought };
+  // A minute or two of radio: one line per programme (radio.js).
+  const RADIO = {
+    pop: 'Caught a pop song on the radio. Danced. Nobody saw. Then it was gone.',
+    football: 'Two minutes of football on the radio. Somebody scored. I cheered for a team I do not know.',
+    shipping: 'The shipping forecast came through. Gales up north. Lovely and calm here.',
+    news: 'A bit of news on the radio. Prices are up. Traffic is bad. I am fine where I am.',
+    foreign: 'The radio picked up a language I do not speak. Sounded friendly.',
+    quiz: 'A quiz on the radio. I shouted the answer. I was right. Nobody heard.',
+    numbers: 'Just numbers on the radio. 7 3 9. A voice reading numbers. Creepy.',
+    ads: 'Caught an advert on the radio. Free delivery. Not to here.',
+    weather: 'Weather on the radio: rain and snow up north all week. Ha.',
+    opera: 'Opera on the radio! I sang along. The gulls left.',
+    horoscope: 'My horoscope on the radio: a long trip by sea. Bit late for that.',
+    pips: 'The radio gave me the time signal. Beep beep beep. So that is what time it is.',
+    phonein: 'A phone-in show on the radio. I shouted that I am on an island. They did not hear.',
+    drama: 'A radio drama came through and cut out right at the best bit. I will never know.',
+    jazz: 'Jazz on the radio for a minute. Very smooth.',
+    kids: 'A kids song on the radio. Head shoulders knees and toes. I did all the moves.',
+    message: 'The radio said: this is a message for the man on the... and then static. ME?',
+    cooking: 'A cooking show on the radio. Butter. I miss butter.',
+  };
+  const radioLine = (id) => RADIO[id] || 'The radio caught a signal for a minute or two.';
+  return { MAX, normalize, add, dayNo, ofDay, byDay, dayKey, fromKey, hhmm, kg, fishLine, dayCatchLine, notableCatch, findLine, radioLine, salvageLine, buildLine, raftLine, petLine, thought };
 })();
 
 // Writing in the book (scene side): entries go into the island's save.

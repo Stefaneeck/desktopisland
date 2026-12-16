@@ -51,10 +51,16 @@ CW.world = (function () {
     for (let i = 0; i < n; i++) addJunk(true);
   };
 
-  // Full size, or by free disk space when config.islandFromDisk is on (preview: ?disk=0.2&islanddisk).
+  // Each island has its own size, picked once and kept in the save: between the smallest where everything he
+  // builds still fits (about 82%) and full size. By free disk space instead when config.islandFromDisk is on
+  // (preview: ?disk=0.2&islanddisk). Previews from scratch are full size unless ?island=0..1 says otherwise.
   function islandTarget(st) {
-    const byDisk = CW.config.islandFromDisk || (CW.stats.q && CW.stats.q.has('islanddisk'));
-    return CW.map.islandRadius(byDisk ? st.diskFree : 1);
+    const q = CW.stats.q, byDisk = CW.config.islandFromDisk || (q && q.has('islanddisk'));
+    if (byDisk) return CW.map.islandRadius(st.diskFree);
+    const full = CW.map.islandRadius(1), fits = CW.map.islandRadius(0.1);
+    let k = q && q.has('island') ? +q.get('island') : q && q.has('fresh') ? 1 : w.saved.islandK;
+    if (!Number.isFinite(k)) { k = w.saved.islandK = Math.round(Math.random() * 1000) / 1000; if (w.persist) w.persist(); }
+    return Math.round(fits + (full - fits) * Math.max(0, Math.min(1, k)));
   }
 
   // Height profile of the sand mound.

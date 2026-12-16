@@ -21,5 +21,5 @@ CW.config = {
   fps: 15,            // pixel art does not need more; keeps the laptop cool
   artHeight: 288,     // virtual pixels from top to bottom of the screen
   islandX: 0.62,      // island centre as a fraction of screen width (icons live on the left)
-  islandFromDisk: false, // true: island size follows free space on C: (off for now: always the full island)
+  islandFromDisk: false, // true: island size follows free space on C: (off: each island gets its own size, 82-100%)
 };

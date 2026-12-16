@@ -41,8 +41,8 @@ CW.map = (function () {
   }
 
   // A passing rain shower now and then, apart from the CPU weather. Decided by the date, so every restart
-  // agrees: about one day in ten has one shower of 20–50 minutes, starting between 07:00 and 21:00.
-  const SHOWER_DAYS = 0.1;
+  // agrees: about one day in eight has one shower of 25–70 minutes, starting between 07:00 and 21:00.
+  const SHOWER_DAYS = 0.12;
   function hash01(n) {
     n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16;
     return (n >>> 0) / 4294967296;
@@ -53,7 +53,7 @@ CW.map = (function () {
     if (hash01(day * 8 + 1) >= SHOWER_DAYS) return null;
     const startMin = Math.round((7 + hash01(day * 8 + 2) * 14) * 60);
     const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, startMin);
-    const len = Math.round(20 + hash01(day * 8 + 3) * 30);
+    const len = Math.round(25 + hash01(day * 8 + 3) * 45);
     return { start, end: new Date(start.getTime() + len * 60000), peak: Math.round((0.5 + hash01(day * 8 + 4) * 0.45) * 100) / 100 };
   }
   // -> {rain 0..1 (eases in over 5 minutes, out over 6), after: minutes since today's shower ended, else null}
@@ -64,6 +64,61 @@ CW.map = (function () {
     if (t < 0) return { rain: 0, after: null };
     if (t >= len) return { rain: 0, after: t - len };
     return { rain: Math.round(s.peak * Math.max(0, Math.min(1, t / 5, (len - t) / 6)) * 1000) / 1000, after: null };
+  }
+
+  const dayNo = (date) => date.getFullYear() * 400 + date.getMonth() * 32 + date.getDate();
+  const at = (date, h) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, Math.round(h * 60));
+  // A grey spell on about one day in seven: 2 to 5 hours of light cloud, starting between 06:00 and 16:00.
+  const CLOUDY_DAYS = 0.15;
+  function cloudy(date) {
+    const day = dayNo(date);
+    if (hash01(day * 17 + 3) >= CLOUDY_DAYS) return null;
+    const start = at(date, 6 + hash01(day * 17 + 4) * 10);
+    return { start, end: new Date(start.getTime() + Math.round(120 + hash01(day * 17 + 5) * 180) * 60000), level: Math.round((0.25 + hash01(day * 17 + 6) * 0.2) * 100) / 100 };
+  }
+  // A storm on about one day in 33: 45 to 150 minutes, starting between 10:00 and 20:00, strength 0.65 to 0.95
+  // (above 0.55 there is lightning, above 0.5 he takes shelter). Dark clouds roll in 45 minutes before.
+  const STORM_DAYS = 0.1; // about 3 a month
+  function storm(date) {
+    const day = dayNo(date);
+    if (hash01(day * 29 + 7) >= STORM_DAYS) return null;
+    const start = at(date, 10 + hash01(day * 29 + 8) * 10);
+    return { start, end: new Date(start.getTime() + Math.round(45 + hash01(day * 29 + 9) * 105) * 60000), peak: Math.round((0.65 + hash01(day * 29 + 10) * 0.3) * 100) / 100 };
+  }
+  // The weather at this moment, all from the date (about 95% of the daytime is fair):
+  // {overcast, rain, storm, wind} 0..1, after = minutes since a shower. A light breeze that differs per day and
+  // comes and goes over it; more wind before and in a storm.
+  function skyAt(date) {
+    const mins = (a, b) => (b - a) / 60000;
+    const ramp = (t, len, up, down) => Math.max(0, Math.min(1, t / up, (len - t) / down));
+    const day = dayNo(date), h = date.getHours() + date.getMinutes() / 60;
+    let overcast = 0, storm_ = 0, wind = 0.08 + hash01(day * 41 + 1) * 0.28 + 0.08 * Math.sin((h / 24) * Math.PI * 6 + hash01(day * 41 + 2) * 6);
+    const c = cloudy(date);
+    if (c) overcast = c.level * ramp(mins(c.start, date), mins(c.start, c.end), 30, 30);
+    const r = rainAt(date);
+    let rain = r.rain;
+    const s = shower(date);
+    if (s) overcast = Math.max(overcast, 0.55 * ramp(mins(s.start, date) + 40, mins(s.start, s.end) + 70, 30, 25)); // clouds before and after
+    const st = storm(date);
+    if (st) {
+      const t = mins(st.start, date), len = mins(st.start, st.end);
+      const cl = ramp(t + 45, len + 75, 40, 30); // darkening before, clearing after
+      overcast = Math.max(overcast, 0.85 * cl);
+      wind = Math.max(wind, 0.75 * cl);
+      if (t >= 0 && t < len) {
+        const k = ramp(t, len, 8, 12);
+        storm_ = st.peak * k;
+        rain = Math.max(rain, 0.95 * k);
+        wind = Math.max(wind, 0.6 + 0.4 * k);
+      }
+    }
+    const r3 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000;
+    return { overcast: r3(overcast), rain: r3(rain), storm: r3(storm_), wind: r3(wind), after: r.after };
+  }
+  // Previews: ?wx=cloudy, rain or storm.
+  function forcedSky(kind) {
+    const P = { cloudy: [0.4, 0, 0, 0.2], rain: [0.6, 0.7, 0, 0.3], storm: [0.9, 0.95, 0.85, 0.9] }[kind] || [0, 0, 0, 0];
+    return { overcast: P[0], rain: P[1], storm: P[2], wind: P[3], after: null };
   }
 
   // Position of a body on the ecliptic (sun, or the moon approximated as sun + elongation).
@@ -134,11 +189,25 @@ CW.map = (function () {
     return { alt: 34 + 6 * Math.sin(Math.PI * u), az: 130 + 100 * u };
   }
 
+  // Easter Sunday of a year (the Gregorian computus), as [month 0-11, day].
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return [month - 1, day];
+  }
   function season(date) {
     const m = date.getMonth(), d = date.getDate();
     const h = date.getHours() + date.getMinutes() / 60;
     const xmas = m === 11 || (m === 0 && d <= 6);
+    const [em, ed] = easter(date.getFullYear());
+    const sinceEaster = Math.round((new Date(date.getFullYear(), m, d) - new Date(date.getFullYear(), em, ed)) / 864e5);
     return {
+      halloween: (m === 9 && d >= 24) || (m === 10 && d === 1 && h < 12), // the week before, and the morning after
+      spooky: m === 9 && d === 31,
+      easter: sinceEaster >= -1 && sinceEaster <= 1, // Saturday to Monday
+      easterSunday: sinceEaster === 0,
       santa: xmas,
       lights: xmas,
       fireworks: (m === 11 && d === 31 && h >= 23.75) || (m === 0 && d === 1 && h < 0.75),
@@ -146,5 +215,5 @@ CW.map = (function () {
     };
   }
 
-  return { clamp, islandRadius, beardStage, junkCount, weather, shower, rainAt, skyPos, sun, moon, moonPhase, tide, bedtime, dayPart, daySun, season, inRange };
+  return { easter, clamp, islandRadius, beardStage, junkCount, weather, shower, rainAt, cloudy, storm, skyAt, forcedSky, skyPos, sun, moon, moonPhase, tide, bedtime, dayPart, daySun, season, inRange };
 })();

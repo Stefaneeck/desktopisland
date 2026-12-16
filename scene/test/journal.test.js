@@ -125,3 +125,13 @@ test('rain and rainbows make the day; dreams are not a bad night', () => {
   const dreamOnly = first([e('night', { ev: 'dream' }), e('fish', { id: 'day' })]);
   assert.ok(!/slept badly|too many noises/i.test(dreamOnly), dreamOnly);
 });
+
+test('the day summary names every species, one or many (never just "a fish")', () => {
+  const { fishLogic: F } = require('./load.js');
+  for (const s of F.SPECIES) {
+    const one = L.dayCatchLine({ n: { [s.id]: 1 }, kg: 1 }), many = L.dayCatchLine({ n: { [s.id]: 3 }, kg: 3 });
+    assert.ok(!/a fish[.,]/.test(one) || s.id === 'golden', one);
+    assert.ok(!many.includes('3 ' + s.id + '.') || s.name.toLowerCase() === s.id, many);
+  }
+  assert.match(L.dayCatchLine({ n: { butterfly: 5, trevally: 2 }, kg: 9 }), /5 butterflyfish and 2 giant trevallies/);
+});

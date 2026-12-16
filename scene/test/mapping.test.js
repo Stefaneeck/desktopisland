@@ -99,6 +99,17 @@ test('bedtime is somewhere between 21:00 and 23:00, different per night, the sam
   assert.strictEqual(map.bedtime(new Date(), Object.assign({}, config, { sleepFrom: 22.5 })), 22.5, 'a fixed time still works');
 });
 
+test('Easter falls on the right Sunday, Halloween on the last week of October', () => {
+  assert.deepEqual(map.easter(2026), [3, 5]);
+  assert.deepEqual(map.easter(2027), [2, 28]);
+  assert.deepEqual(map.easter(2030), [3, 21]);
+  assert.ok(map.season(new Date(2027, 2, 28, 10)).easterSunday);
+  assert.ok(map.season(new Date(2027, 2, 27, 10)).easter && map.season(new Date(2027, 2, 29, 10)).easter);
+  assert.ok(!map.season(new Date(2027, 2, 30, 10)).easter);
+  assert.ok(map.season(new Date(2026, 9, 26, 20)).halloween && map.season(new Date(2026, 9, 31, 20)).spooky);
+  assert.ok(!map.season(new Date(2026, 9, 20, 20)).halloween && !map.season(new Date(2026, 10, 2, 9)).halloween);
+});
+
 test('seasonal touches', () => {
   assert.ok(map.season(new Date(2026, 11, 13, 10, 0)).santa);
   assert.ok(!map.season(new Date(2026, 11, 13, 10, 0)).fireworks);
@@ -109,7 +120,7 @@ test('seasonal touches', () => {
   assert.ok(!map.season(new Date(2026, 6, 15, 12, 0)).santa);
 });
 
-test('a rain shower comes on roughly one day in ten, in the daytime, for 20 to 50 minutes', () => {
+test('a rain shower comes on roughly one day in eight, in the daytime, for 25 to 70 minutes', () => {
   let days = 0;
   for (let i = 0; i < 730; i++) {
     const d = new Date(2026, 0, 1 + i, 12);
@@ -118,11 +129,11 @@ test('a rain shower comes on roughly one day in ten, in the daytime, for 20 to 5
     days++;
     const startH = s.start.getHours() + s.start.getMinutes() / 60, len = (s.end - s.start) / 60000;
     assert.ok(startH >= 7 && startH <= 21, 'starts ' + startH);
-    assert.ok(len >= 20 && len <= 50, 'lasts ' + len);
+    assert.ok(len >= 25 && len <= 70, 'lasts ' + len);
     assert.ok(s.peak >= 0.5 && s.peak <= 0.95);
     assert.strictEqual(s.start.getDate(), d.getDate(), 'same day');
   }
-  assert.ok(days > 40 && days < 110, days + ' shower days in two years');
+  assert.ok(days > 55 && days < 125, days + ' shower days in two years');
 });
 
 test('rain eases in and out, and the minutes after it stopped are counted (for the rainbow)', () => {
@@ -140,4 +151,49 @@ test('rain eases in and out, and the minutes after it stopped are counted (for t
   let dry = null;
   for (let i = 0; i < 40 && !dry; i++) { const d = new Date(2026, 5, 1 + i, 12); if (!map.shower(d)) dry = d; }
   for (let h = 0; h < 24; h++) assert.strictEqual(map.rainAt(new Date(dry.getFullYear(), dry.getMonth(), dry.getDate(), h, 30)).rain, 0);
+});
+
+// Sample a day every 10 minutes.
+const daySamples = (d) => Array.from({ length: 144 }, (_, i) => map.skyAt(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, i * 10)));
+
+test('storms come on about one day in 10 (3 a month), dark enough for lightning and shelter, with clouds rolling in first', () => {
+  let days = 0;
+  for (let i = 0; i < 1000; i++) {
+    const d = new Date(2026, 0, 1 + i, 12), st = map.storm(d);
+    if (!st) continue;
+    days++;
+    const len = (st.end - st.start) / 60000;
+    assert.ok(len >= 45 && len <= 150, 'lasts ' + len);
+    const mid = map.skyAt(new Date((st.start.getTime() + st.end.getTime()) / 2));
+    assert.ok(mid.storm > 0.55 && mid.rain > 0.5 && mid.wind > 0.5, JSON.stringify(mid));
+    const before = map.skyAt(new Date(st.start.getTime() - 15 * 60000));
+    assert.ok(before.overcast > 0.3 && before.storm === 0, 'clouds roll in first ' + JSON.stringify(before));
+  }
+  assert.ok(days > 70 && days < 130, days + ' storm days in 1000');
+});
+
+test('cloudy spells on about one day in seven; every value stays between 0 and 1', () => {
+  let cloudy = 0;
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(2026, 0, 1 + i, 12);
+    if (map.cloudy(d)) cloudy++;
+    if (i % 20) continue;
+    for (const x of daySamples(d)) for (const k of ['overcast', 'rain', 'storm', 'wind']) assert.ok(x[k] >= 0 && x[k] <= 1, k + ' ' + x[k]);
+  }
+  assert.ok(cloudy > 35 && cloudy < 90, cloudy + ' cloudy days in 400');
+});
+
+test('a fair day stays fair', () => {
+  let d = null;
+  for (let i = 0; i < 400 && !d; i++) { const x = new Date(2026, 0, 1 + i, 12); if (!map.cloudy(x) && !map.shower(x) && !map.storm(x)) d = x; }
+  for (const x of daySamples(d)) assert.deepStrictEqual([x.overcast, x.rain, x.storm], [0, 0, 0]);
+});
+
+test('about 95% of the daytime is fair (no grey sky, rain or storm)', () => {
+  let fair = 0, n = 0;
+  for (let i = 0; i < 730; i++) for (let m = 7 * 60; m < 21 * 60; m += 15) {
+    const x = map.skyAt(new Date(2026, 0, 1 + i, 0, m));
+    n++; if (x.overcast < 0.05 && x.rain === 0 && x.storm === 0) fair++;
+  }
+  assert.ok(fair / n > 0.93 && fair / n < 0.98, 'fair ' + fair / n);
 });

@@ -142,6 +142,12 @@ CW.sky = (function () {
       while (py < CW.world.horizonY) { px += (Math.random() - 0.5) * 10; py += 3 + Math.random() * 6; pts.push([px, Math.min(py, CW.world.horizonY)]); }
       sky.bolt = { pts, life: 0.35 };
       sky.flash = 1;
+      if (Math.random() < 0.6) sky.thunder = { t: 0.8 + Math.random() * 2.2, x };
+    }
+    // The thunder after it (a little later, the further away).
+    if (sky.thunder && (sky.thunder.t -= dt) <= 0) {
+      if (CW.nights && CW.nights.sfx) CW.nights.sfx(['RUMBLE...', 'KRAKOOM!', 'BOOM!', 'RRRUMBLE'][Math.floor(Math.random() * 4)], Math.round(Math.max(30, Math.min(g.W - 30, sky.thunder.x))), 24);
+      sky.thunder = null;
     }
     if (sky.bolt && (sky.bolt.life -= dt) <= 0) sky.bolt = null;
     // Rain.

@@ -10,23 +10,21 @@ A pixel-art castaway on a tiny island, living on your Windows desktop behind the
 
 He moves in right away: show the desktop (Win+D) to see him. Right-click the palm tree in the system tray for his logbook and the settings.
 
-To update, run the setup of the new version: it closes the running island, installs over it and keeps your save. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+To update, run the setup of the new version: it closes the running island, installs over it and keeps your save (his island stays as it is). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 - Needs 64-bit Windows 10 or 11 and the Microsoft Edge WebView2 Runtime, which is part of Windows 11 (the setup links to it if it's missing). No .NET install needed. Made and tested on Windows 11; Windows 10 should work but hasn't been tried.
-- To update, run a newer setup. His island stays as it is.
 - To remove it: **Settings › Apps › Installed apps › Castaway Desktop › Uninstall**. His island (`%LOCALAPPDATA%\Castaway`) is kept, unless you tick the box to delete it too.
 - The app doesn't use the internet. Everything it knows about your PC stays on your PC.
 
 ## What he does
 
-The island reacts to your PC:
+The island reacts to your PC (the weather is its own, see Weather):
 
 | Your PC | On the island |
 |---|---|
-| Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed somewhere between 21:00 and 23:00 (a different time each night) and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
-| Free space on C: | Switched off for now: the island is always full size. (With `islandFromDisk: true` in `config.js` the island follows the free space on C: again: room for everything from 10% free, the sea creeping in below that, a speck under 3%.) |
+| Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed somewhere between 21:00 and 23:00 (a different time each night) and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve, sunglasses in July and August, a coconut lantern at Halloween and an egg hunt at Easter (see below). Day and night can be switched off in the tray menu. |
+| Free space on C: | Not used: each island gets its own size once, somewhere between 82% and full size (82% is the smallest where everything he builds still fits). (With `islandFromDisk: true` in `config.js` the island follows the free space on C: instead.) |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
-| CPU load (smoothed over ~20 s) | Weather: calm when idle, wind and waves when busy, a storm with rain and lightning when the CPU is maxed out. A shark circles when it's rough. |
 | Days since last restart | Beard length. After a restart he shaves it off. |
 | No keyboard or mouse for 5 minutes | He naps in the hammock. When you're back he wakes up and waves. (On some afternoons he also takes a short nap of his own, now and then.) |
 
@@ -59,13 +57,21 @@ Work time builds up while your PC is on, even when the desktop is covered (3 h p
 
 Sardine, mackerel, sea bream, snapper, mullet and garfish most of the time; tuna, parrotfish, grouper, barracuda, mahi-mahi, an eel (mostly at night, "SLIPPERY"), pufferfish (thrown back, puffed up), lionfish ("OUCH!", let go carefully), squid (squirts ink at him) and the odd old boot or tin can now and then. Rare: a swordfish, a glowing moonfish that only bites at night, a tiny clownfish (far too cute to keep) and a reef shark ("SHARK!", let go quickly). Very rare: a golden fish, which he lets go with a wish. Legendary: a sea serpent that takes his rod. Every catch has a size and weight, and now and then a big one gets away. He keeps a log of his personal bests ("RECORD!"), hangs a first or record tuna, swordfish, moonfish, barracuda, mahi-mahi or grouper as a trophy from a stick on the palm (for a day: he takes it down at night), and keeps up to 4 fish in a basket (a drying rack once the hut has walls).
 
+There are 44 kinds to catch, from butterflyfish, goatfish and emperors on the reef to wahoo, giant trevally, cobia, tarpon, sailfish, dogtooth tuna and, very rarely, a blue marlin.
+
+Heavy fighters (8 kg and up) are a battle: two to five and a half minutes. He jumps up and leans back, the fish takes line and drags him to the water's edge, he pumps it back, they both rest ("MY ARMS..."), and jumpers like marlin, sailfish and tarpon leap out of the water on the line. The heavier the fish, the likelier it gets away in the end: from about 1 in 6 for a 10 kg tuna to more than half for a big marlin. Win or lose, it goes in the logbook.
+
+### Talking to himself
+
+Every 15 to 35 minutes, while he's doing something easy, he says something to nobody in particular: "I MISS SOCKS", "NOTE TO SELF: BUY BOAT", "AT LEAST NO EMAILS". Now and then it fits the moment, the season or what he's wearing: "GOOD MORNING ME", "NICE DAY FOR A DUCK", "I HOPE SANTA HAS A BOAT", "TRICK OR TREAT? ANYONE?", "IMPORTANT MEETING AT 3".
+
 ### Kitchen
 
 A pantry fills up as he goes: fish, coconuts from the palm, vegetables from the garden, clams dug at low tide, a crab if he catches it (half the time it gets away), seaweed, rainwater after storms. At lunch and dinner he cooks something he can make and hasn't had lately: grilled fish on a stick, fish soup, sushi, pumpkin stew, grilled crab, steamed clams, roast corn, a veggie skewer, an island salad. If there's no fish, he goes fishing first. Drinks fit the time of day: leaf tea in the morning, coconut water or rainwater in the heat, a piña colada with an umbrella at sunset.
 
 ### Free time
 
-Ukulele by the fire, reading (sometimes he dozes off), flying a kite when it's windy, juggling coconuts, morning yoga or jumping jacks, drawing in the sand, writing a message in a bottle and throwing it out, feeding the gull, collecting shells, stargazing with a telescope (shooting stars!), the spyglass on the lookout, a day count on a tally board. Plus the old ones: sandcastles, a bottle washing up, a ship that never stops, a coconut on the head, sunbathing.
+Ukulele by the fire, reading (sometimes he dozes off), flying a kite when it's windy, juggling coconuts, morning yoga or jumping jacks, drawing in the sand, writing a message in a bottle and throwing it out, feeding the gull, collecting shells, stargazing with a telescope (shooting stars!), the spyglass on the lookout, a day count on a tally board, the radio (if one washed up) and changing outfits (once he has clothes). Plus the old ones: sandcastles, a bottle washing up, a ship that never stops, a coconut on the head, sunbathing.
 
 He doesn't repeat himself: what he did recently waits its turn, the last three things are never picked again straight away, and rituals like the sunset happen once.
 
@@ -79,8 +85,23 @@ Now and then something drifts in on the waves: roughly every 40 minutes to 2 hou
 | Uncommon (~30%) | gold coin, rubber duck, compass, pocket watch, ship in a bottle | flips the coin ("HEADS!"), floats the duck in the shallows, checks the compass, winds the watch ("STILL 3:15"), admires the ship |
 | Rare (~8%) | ship's bell, treasure map, pearl, captain's hat | hangs the bell under the hut eave and rings it, marches the shore in the captain's hat |
 | Legendary (~0.4%) | sunken crown | wears it and sits on the beach: "KING OF THE ISLAND" |
+| Oddity (each under 1% a day) | toy brick, flip-flop, teddy bear, toy dinosaur, cassette tape, snow globe, puzzle cube, coffee mug | lost-container junk with a remark of its own ("OUCH! STEPPED ON IT", "NOW I NEED THE OTHER ONE"); he admires the teddy, dino, globe, cube and mug now and then |
 
 Something he already owns turns up less often (coins, sea glass and starfish stack). The treasure map leads to a dig: he reads it, paces out from the palm to an open patch of sand, digs, "CLUNK!", and opens a box of gold coins (sometimes with a pearl or a compass). Each map is dug up once.
+
+### Clothes and the wardrobe
+
+Very rarely (each under 1% a day) clothes wash up: a white T-shirt, a Hawaiian shirt, a striped shirt, a baseball cap, a straw hat, a woolly hat, heart-shaped sunglasses and a necktie. He puts them on straight away ("HOW DO I LOOK?"). Once he owns two or more, he hammers a peg rail onto the hut wall: his wardrobe, with whatever he isn't wearing hanging on it.
+
+He picks an outfit each day and changes when the weather asks for it: sunglasses off after dark or in the rain, a hat on in the rain or the midday sun, the woolly hat in the evening and off again in the heat. Now and then he changes just because ("TIME FOR A CHANGE"). Some outfits change what he says to himself ("IMPORTANT MEETING AT 3" in the tie).
+
+### The radio
+
+Just as rare (under 1% a day): a transistor radio. It is mostly static out here. A signal comes through only about three times a day, for one to three minutes, and when it does he drops what he is doing and listens. What's on varies wildly: football ("GOAL!!!"), a pop song he dances to, the shipping forecast, the news, a foreign language, a quiz he shouts the answer to, a numbers station ("7... 3... 9..."), adverts, weather up north, opera he sings along with, his horoscope ("A LONG TRIP BY SEA"), the time signal, a phone-in show he shouts back at, a radio drama that cuts out at the best bit, jazz, a kids' song, a message "for the man on the..." and then static, a cooking show. Each one gets its own diary line. Between signals he tries now and then and gets static.
+
+### Halloween and Easter
+
+In the last week of October he carves a coconut into a lantern (no pumpkins here) that flickers by the hut at night, and bats flutter around the palm. Over the Easter weekend he paints pebbles as eggs, hides them around the island, forgets where, and goes on an egg hunt ("NOW WHERE DID I PUT THEM?"). On Easter Sunday he wears bunny ears folded from palm leaves. Both come with lines of their own ("TRICK OR TREAT? ANYONE?", "I HOPE THE BUNNY CAN SWIM").
 
 ### Salvage
 
@@ -117,15 +138,33 @@ Now and then a few dark fish shadows glide past the island just under the surfac
 
 Once every few hours of daylight (about one or two a day in winter, two or three in summer) something crosses the sky: mostly a jet high up that leaves a white contrail, sometimes a small plane towing a banner ("EAT MORE FISH", "MARRY ME SUE", ...), geese in a V (mostly spring and autumn), a helicopter that stops over the sea for a moment, a hot-air balloon drifting with the wind, or an airship. Very rarely, something that isn't from around here. If he's just pottering about he stops to look: he points, waves and jumps, reads the banner out loud and answers it, honks back at the geese, or runs under the helicopter shouting. If he's busy, he looks when he's done (or just shouts "A PLANE!"). The logbook gets a line for the special ones.
 
+### Wildlife passing by
+
+In the daytime, something passes by every 12 to 28 minutes, never in a crowd. It's a remote island:
+- **Common:** flying fish gliding over the waves, frigatebirds soaring high, boobies that circle and plunge into the sea, white tropicbirds with long tail streamers.
+- **Now and then:** terns diving over a passing fish school, jellyfish drifting off a tip of the island (at most once a day).
+- **Rare:** a manta ray leaping and belly-flopping (on about half the days, once), and a whale far out, blowing three times and showing its tail (on about 3 days in 10, once). He shouts at those two and writes them in the logbook.
+
+### Dolphins
+
+Very rarely (fewer than 1 day in 100, in the daytime) a small pod of dolphins swims in to one tip of the island and plays there for a minute: rolling over the surface, leaping, and one pokes its head out of the water and chatters at him. He runs to the water's edge, waves back, cheers at every leap and writes about it in the logbook.
+
 ### Swimming and the shark
 
 On about half the days, in calm dry weather, he goes for a swim: never far from the beach. He swims a few lengths, floats on his back with his hands behind his head, dives under and comes up with a "PFFAH!", or waves at the island, then shakes himself dry.
 
 Very rarely, after something goes wrong at sea (a fish that got away, a reef shark he let go, a raft trip that ended with a shark), a shark hangs around for the best part of a day. Its fin shows off the shore on his side of the island for a few minutes, goes under, and comes back half an hour or an hour later, while he fishes, plays or just sits. He keeps an eye on it from where he sits, or goes to the water's edge to shout at it ("FIND YOUR OWN FISH") and sometimes throws a shell so it goes under. It may take a fish right off his line. While it's around he doesn't swim, float or surf, and the raft stays on the beach. It won't come back for at least ten days after.
 
+### Weather
+
+The weather is random but fixed per date, so a restart doesn't change it, and it has nothing to do with your PC. About 98% of the daytime is dry (no rain or storm) and about 93% has a clear sky, with a light breeze that changes from day to day:
+- **Grey spells:** on about one day in seven, two to five hours of light cloud.
+- **Showers:** see Rain below.
+- **Storms:** on about one day in 10, roughly three times a month. Dark clouds roll in for three quarters of an hour, then wind, heavy rain, lightning with thunder ("KRAKOOM!") and big waves crashing on the beach, for one to two and a half hours. He takes shelter in the hut, or under the palm with a leaf on his head if there's no hut yet.
+
 ### Rain
 
-A few days a year (about one in ten) a short shower passes over in the daytime: 20 to 50 minutes of grey sky and rain on the sea. He shouts "RAIN!" and then hides in the hut (if it has a roof), stands under the palm with a big leaf on his head, catches rainwater in a coconut shell, or takes a free shower. If the sun is out afterwards a rainbow shows up opposite it. Rain puts out the fire, tops up the rainwater, and the pets stay away until it stops.
+On about one day in eight a shower passes over in the daytime: 25 to 70 minutes of rain on the sea, with clouds before and after. He shouts "RAIN!" and then hides in the hut (if it has a roof), stands under the palm with a big leaf on his head, catches rainwater in a coconut shell, or takes a free shower. If the sun is out afterwards a rainbow shows up opposite it. Rain puts out the fire, tops up the rainwater, and the pets stay away until it stops.
 
 ### Day and night
 
@@ -136,7 +175,7 @@ The sun and moon follow your real sky. Where "your sky" is comes from the PC's t
 ### Nights
 
 - **Fire.** When it gets dark he lights the fire: kindling from the salvage pile (or twigs from under the palm), a fire drill, some blowing, and sometimes a few tries when the wood is damp. He feeds it during the evening. At bedtime he banks it so embers glow through the night; by morning it's out. A heavy storm puts it out.
-- **Bedtime.** He writes in his logbook if he hasn't yet, banks the fire, says good night to his pets and yawns his way into the hut, the hammock or the sand.
+- **Bedtime.** He writes in his logbook if he hasn't yet, banks the fire, says good night to his pets and yawns his way into the hut, the hammock or the sand. While he's in the hut a candle flickers faintly in the window, and the lantern by the door flickers through the night.
 - **In his sleep.** Zzz, some sleep-talk, and two or three dreams a night in a thought bubble: a ship that stops for him, a feast, the fish of his life, home, flying with the gulls, treasure, one of his pets, snow in winter. Now and then a shark chases his raft and he wakes up with a start. He sometimes dreams when he dozes off in the hammock or over his book too ("WHAT A DREAM"), and some mornings a dream goes in the logbook.
 - **Waking up at night.** Most nights something wakes him once or twice: a crab clicking on the beach (he goes to look with a torch), a coconut falling, a splash, a ship's horn (he runs out waving the torch), far-off thunder, a nightmare, the parrot squawking, a sleepless hour by the fire, a shooting star, or a midnight snack. Then back to bed.
 - **Morning.** He gets up about 45 minutes before sunrise, stretches, and says good morning to his pets.
@@ -145,9 +184,9 @@ The sun and moon follow your real sky. Where "your sky" is comes from the PC's t
 
 He keeps a logbook. Open it from the tray menu (**Logbook**), by double-clicking the tray icon, or with `Castaway.exe --logbook`. It has four tabs:
 
-- **Diary.** A page per day, newest first: notable catches (a first, a record, a trophy, anything rare) and one running line with the day's other fish ("Fishing today: 25 sardines, 3 mackerel and a squid. About 4 kg in all."), what washed up, pet visits, building work, ships, storms, rain and rainbows, dreams, raft trips, bottles, what woke him at night, and an evening thought.
+- **Diary.** A page per day, newest first: notable catches (a first, a record, a trophy, anything rare) and one running line with the day's other fish ("Fishing today: 25 sardines, 3 mackerel and a squid. About 4 kg in all."), what washed up, big fish that got away after a fight, pet visits, building work, ships, things in the sky, dolphins, whales and mantas, what was on the radio, Halloween and Easter, storms, rain and rainbows, dreams, raft trips, bottles, what woke him at night, and an evening thought.
 - **Catches.** Every species he has caught with how many and the biggest; the ones he hasn't caught yet are grey silhouettes. Below it, the catches worth writing down.
-- **Washed ashore.** His treasures (unknown ones as silhouettes), the salvage pile and the messages in bottles.
+- **Washed ashore.** His treasures, oddities and clothes (unknown ones as silhouettes, and which clothes he's wearing), the salvage pile and the messages in bottles.
 - **Friends.** The parrot, the turtle and the little fish: trust hearts, visits, favourite food, whether they have a home or what it would take.
 
 The day numbers match the tally marks on his board. The window reads the same save as the island and updates on its own. Open `scene\logbook.html?demo` in a browser to see sample pages.
@@ -168,7 +207,7 @@ Everything he built, caught, cooked, found and is doing right now is saved every
 
 - `scene\js\config.js` in the app folder (installed: `%LOCALAPPDATA%\Programs\Castaway Desktop`, overwritten by an update) holds the location (empty means: from the time zone), sleep and meal hours, nap delay, frame rate and where the island sits. Change it, then choose **Reload scene** in the tray menu.
 - Open `scene\index.html?debug=1` in a browser to get sliders for every reading, plus a time-of-day slider and buttons that trigger each scene.
-  URL parameters work too, for example `?t=2026-12-31T23:58&cpu=1&disk=0.05&bin=200&up=20&speed=10`.
+  URL parameters work too, for example `?t=2026-12-31T23:58&wx=storm&bin=200&up=20&speed=10`.
 - More preview parameters:
 
   | Parameter | Effect |
@@ -178,16 +217,24 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `warp=30` | fast-forward 30 scene seconds before the first frame |
   | `proj=hut:5,garden:3,raft:5,lookout:0,budget:9` | set the project stages; `budget` is banked work hours, so he builds on screen. Also `basket:3`, `shells:12`, `marks:9` (tally), `tries:2` (raft launches), `trophy:tuna.swordfish`, `doodle:SOS.heart` |
   | `pantry=tomato:2,clams:2,seaweed:1` | stock the pantry (`fish` comes from `basket`, coconuts from the palm) |
-  | `fish=golden` | the next bite is this species (`sardine`, `mackerel`, `bream`, `snapper`, `mullet`, `garfish`, `parrot`, `grouper`, `barracuda`, `mahi`, `lionfish`, `eel`, `tuna`, `puffer`, `squid`, `boot`, `can`, `swordfish`, `moonfish`, `clown`, `reefshark`, `golden`, `serpent`) |
+  | `fish=golden` | the next bite is this species (any id in `fish.js`, for example `tuna`, `marlin`, `sailfish`, `goatfish`, `golden`, `serpent`) |
+  | `battle=win` | every bite is a heavy one (30 kg or more) and a fighter fights; `battle=lose` makes him lose it |
+  | `wx=storm` | this weather now (`cloudy`, `rain`, `storm`) |
+  | `island=0` | island size, 0 (smallest, 82%) to 1 (full) |
   | `raft=shark` | how the next raft trip ends (`sink`, `shark`, `wave`, `home`) |
-  | `finds=coin:5.duck.bell.map` | start with the sea chest and these treasures in it (`id:count`, separated by dots) |
-  | `find=crown` | the next thing to wash ashore, a few seconds after start (`seaglass`, `starfish`, `conch`, `float`, `coin`, `duck`, `compass`, `watch`, `shipbottle`, `bell`, `map`, `pearl`, `hat`, `crown`) |
+  | `finds=coin:5.duck.bell.map` | start with the sea chest and these treasures in it (`id:count`, separated by dots); two or more clothes also give him the wardrobe |
+  | `wear=hawaii.strawhat.heartshades.tie` | dress him in these clothes (`tshirt`, `hawaii`, `stripes`, `cap`, `strawhat`, `beanie`, `heartshades`, `tie`) |
+  | `radio=football` | lend him the radio (not saved), with that programme coming through after 5 s (`pop`, `football`, `shipping`, `news`, `foreign`, `quiz`, `numbers`, `ads`, `weather`, `opera`, `horoscope`, `pips`, `phonein`, `drama`, `jazz`, `kids`, `message`, `cooking`) |
+  | `carved` | the Halloween coconut lantern is already carved (with `t=` in the last week of October) |
+  | `find=crown` | the next thing to wash ashore, a few seconds after start (`seaglass`, `starfish`, `conch`, `float`, `coin`, `duck`, `compass`, `watch`, `shipbottle`, `bell`, `map`, `pearl`, `hat`, `crown`, the oddities `brick`, `flipflop`, `teddy`, `dino`, `cassette`, `snowglobe`, `cube`, `mug`, `radio`, or any clothes id from `wear`) |
   | `salvage=wood:3,plank:2,barrel,tire,net` | start with this on the salvage pile (`wood`, `plank`, `rope`, `cloth`, `crate`, `barrel`, `tire`, `net`, `ball`) |
   | `wash=barrel` | the next salvage to wash ashore, a few seconds after start |
   | `pets=bird:home,turtle:3,fish:friend` | pet progress: a trust number, `friend` (no home yet) or `home` (`bird`, `turtle`, `fish`) |
   | `visit=turtle` | this visitor comes by right away |
   | `sealife=shadows` | fish under the water right away (`shadows` or `school`) |
   | `stalker` | the shark is around for the day and shows its fin a few seconds in |
+  | `wild=whale` | a wildlife visitor a few seconds in (`flyingfish`, `frigate`, `booby`, `tropicbird`, `jelly`, `manta`, `whale`; `wild` alone picks one) |
+  | `dolphins=l` | a pod of dolphins comes by a few seconds in (`l` or `r` for the tip; `dolphins` alone picks one) |
   | `fly=banner` | something flies over a few seconds in (`jet`, `banner`, `heli`, `balloon`, `blimp`, `geese`, `ufo`; `fly` alone picks one) |
   | `swim=float.dive` | what he does on a swim (`act=swim`): `float`, `dive`, `lap`, `wave` |
   | `disk=0.2&islanddisk` | island size by free disk space (here 20%), as with `islandFromDisk` on |
@@ -198,7 +245,7 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `dream=feast` | what he dreams when he naps (`rescue`, `feast`, `bigfish`, `home`, `flying`, `treasure`, `pet`, `snow`, `shark`); add `idle=400` so he naps |
   | `night=crab` | this wakes him 8 s after he falls asleep (`crab`, `coconut`, `splash`, `ship`, `thunder`, `cantsleep`, `nightmare`, `pet`, `stars`, `snack`); add `t=` at night and `warp=` |
 
-  With `proj`, `pantry`, `finds`, `salvage` or `pets` set, nothing is saved, so a preview never touches the real island.
+  With `proj`, `pantry`, `finds`, `salvage` or `pets` set, nothing is saved, so a preview never touches the real island. `wear`, `radio` and `carved` never touch it either. For Halloween and Easter use `t=`, for example `t=2026-10-31T19:00` or `t=2027-03-28T09:00`.
 
 ## Building
 

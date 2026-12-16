@@ -135,6 +135,10 @@ CW.sea = (function () {
     }
     // The shark that hangs around for a day (water.js).
     if (CW.shark) CW.shark.draw(env);
+    // Dolphins passing by (dolphins.js).
+    if (CW.dolphins) CW.dolphins.draw(env);
+    // Birds and sea life passing by (wildlife.js).
+    if (CW.wild) CW.wild.draw(env);
     // Jumping fish.
     if (sea.fishJump) {
       const f = sea.fishJump, u = f.t / 1.2;

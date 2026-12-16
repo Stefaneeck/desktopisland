@@ -19,9 +19,29 @@ CW.findLogic = (function () {
     { id: 'pearl', name: 'PEARL', tier: 'rare', w: 2, play: 'sun' },
     { id: 'hat', name: 'CAPTAINS HAT', tier: 'rare', w: 1.5, play: 'wear', wear: 'captain' },
     { id: 'crown', name: 'SUNKEN CROWN', tier: 'legendary', w: 0.4, play: 'wear', wear: 'crown' },
+    // Oddities: things that fell off a ship somewhere. Each turns up on fewer than 1 day in 100.
+    { id: 'brick', name: 'TOY BRICK', tier: 'rare', w: 0.04, odd: true },
+    { id: 'flipflop', name: 'FLIP-FLOP', tier: 'rare', w: 0.04, odd: true },
+    { id: 'teddy', name: 'TEDDY BEAR', tier: 'rare', w: 0.04, odd: true, play: 'admire' },
+    { id: 'dino', name: 'TOY DINOSAUR', tier: 'rare', w: 0.04, odd: true, play: 'admire' },
+    { id: 'cassette', name: 'CASSETTE TAPE', tier: 'rare', w: 0.04, odd: true },
+    { id: 'snowglobe', name: 'SNOW GLOBE', tier: 'rare', w: 0.04, odd: true, play: 'admire' },
+    { id: 'cube', name: 'PUZZLE CUBE', tier: 'rare', w: 0.04, odd: true, play: 'admire' },
+    { id: 'mug', name: 'COFFEE MUG', tier: 'rare', w: 0.04, odd: true, play: 'admire' },
+    { id: 'radio', name: 'TRANSISTOR RADIO', tier: 'rare', w: 0.04, odd: true },
+    // Clothes: he puts them on, and from then on dresses up from what he has (cloth: where it goes).
+    { id: 'tshirt', name: 'WHITE T-SHIRT', tier: 'rare', w: 0.04, cloth: 'top' },
+    { id: 'hawaii', name: 'HAWAIIAN SHIRT', tier: 'rare', w: 0.04, cloth: 'top' },
+    { id: 'stripes', name: 'STRIPED SHIRT', tier: 'rare', w: 0.04, cloth: 'top' },
+    { id: 'cap', name: 'BASEBALL CAP', tier: 'rare', w: 0.04, cloth: 'head' },
+    { id: 'strawhat', name: 'STRAW HAT', tier: 'rare', w: 0.04, cloth: 'head' },
+    { id: 'beanie', name: 'WOOLLY HAT', tier: 'rare', w: 0.04, cloth: 'head' },
+    { id: 'heartshades', name: 'HEART SUNGLASSES', tier: 'rare', w: 0.04, cloth: 'face' },
+    { id: 'tie', name: 'NECKTIE', tier: 'rare', w: 0.04, cloth: 'neck' },
   ];
   const byId = {};
   for (const it of ITEMS) byId[it.id] = it;
+  const SLOTS = ['top', 'head', 'face', 'neck'];
   const RANK = { common: 0, uncommon: 1, rare: 2, legendary: 3 };
   const AGAIN = 0.3; // something he already has turns up this much less often
 
@@ -32,8 +52,10 @@ CW.findLogic = (function () {
     for (const k in o.first || {}) if (have[k] && typeof o.first[k] === 'string') first[k] = o.first[k];
     const d = o.drift;
     const drift = d && byId[d.id] ? { id: d.id, side: d.side < 0 ? -1 : 1, landed: !!d.landed, dx: Number.isFinite(d.dx) ? d.dx : 0 } : null;
+    const outfit = {};
+    for (const k of SLOTS) { const id = o.outfit && o.outfit[k]; if (byId[id] && byId[id].cloth === k && have[id]) outfit[k] = id; }
     return {
-      v: 1, have, first, chest: !!o.chest,
+      v: 1, have, first, chest: !!o.chest, outfit, outfitDay: typeof o.outfitDay === 'string' ? o.outfitDay : '', wardrobe: !!o.wardrobe,
       map: o.map === 'have' || o.map === 'dug' ? o.map : 'none',
       nextAt: Number.isFinite(o.nextAt) ? o.nextAt : 0,
       drift, held: byId[o.held] ? o.held : null, stormy: !!o.stormy,
@@ -72,9 +94,42 @@ CW.findLogic = (function () {
   }
 
   // Minutes until the next thing washes up.
+  // Today's clothes: for every slot he has something for, usually one of those (sometimes nothing).
+  function dress(c, rnd) {
+    rnd = rnd || Math.random;
+    const out = {};
+    for (const k of SLOTS) {
+      const own = ITEMS.filter((it) => it.cloth === k && c.have[it.id]);
+      if (own.length && rnd() < 0.7) out[k] = own[Math.floor(rnd() * own.length)].id;
+    }
+    return out;
+  }
+  // What the weather asks for. wx: {dark 0..1, rain 0..1, sun (bright midday)}. Returns why his outfit
+  // no longer fits ('shades', 'hot', 'rain', 'sun', 'cosy') or null.
+  function misfit(o, have, wx) {
+    o = o || {};
+    const sunHat = !!(have.cap || have.strawhat);
+    if (o.face === 'heartshades' && (wx.dark > 0.4 || wx.rain > 0.2)) return 'shades';
+    if (o.head === 'beanie' && wx.sun) return 'hot';
+    if (wx.rain > 0.3 && sunHat && o.head !== 'cap' && o.head !== 'strawhat') return 'rain';
+    if (wx.sun && sunHat && !o.head) return 'sun';
+    if (wx.dark > 0.6 && wx.rain <= 0.3 && have.beanie && o.head !== 'beanie') return 'cosy';
+    return null;
+  }
+  // An outfit for this weather from what he has (a bit random, but never one misfit() objects to).
+  function suit(c, wx, rnd) {
+    rnd = rnd || Math.random;
+    const out = dress(c, rnd), own = (k) => ITEMS.filter((it) => it.cloth === k && c.have[it.id]).map((it) => it.id);
+    const sunHats = own('head').filter((id) => id !== 'beanie');
+    if (wx.rain > 0.3 || wx.sun) { if (sunHats.length) out.head = sunHats[Math.floor(rnd() * sunHats.length)]; else if (out.head === 'beanie' && wx.sun) delete out.head; }
+    else if (wx.dark > 0.6 && c.have.beanie) out.head = 'beanie';
+    if (wx.dark > 0.4 || wx.rain > 0.2) delete out.face;
+    else if (wx.sun && own('face').length && rnd() < 0.8) out.face = own('face')[0];
+    return out;
+  }
   const gapMin = (o) => { const r = (o.rnd || Math.random)(); return o.afterStorm ? 3 + r * 7 : 40 + r * 80; };
 
-  return { ITEMS, byId, RANK, normalize, roll, add, total, best, gapMin };
+  return { ITEMS, byId, RANK, SLOTS, normalize, roll, add, total, best, gapMin, dress, misfit, suit };
 })();
 
 CW.finds = (function () {
@@ -98,6 +153,23 @@ CW.finds = (function () {
     map: { rows: ['pppp', 'prpp', 'pppr'], pal: { p: [228, 206, 150], r: [200, 40, 40] } },
     pearl: { rows: ['.w.', 'sws', 'sss'], pal: { s: [150, 150, 164], w: [252, 252, 248] } },
     hat: { rows: ['.wwww.', '.nnyn.', 'nnnnnn'], pal: { n: [28, 36, 70], w: [236, 236, 232], y: [236, 196, 70] } },
+    brick: { rows: ['.r.r.', 'rrrrr', 'rRRRr'], pal: { r: [214, 44, 40], R: [160, 26, 24] } },
+    flipflop: { rows: ['.pp.', 'pwwp', 'pppp', '.pp.'], pal: { p: [236, 96, 146], w: [246, 246, 240] } },
+    teddy: { rows: ['bb.bb', 'bbbbb', '.bkb.', 'bbbbb', '.bbb.', '.b.b.'], pal: { b: [164, 114, 64], k: [40, 30, 20] } },
+    dino: { rows: ['..gg', '..gk', 'ggg.', '.g.g'], pal: { g: [84, 172, 84], k: [20, 24, 20] } },
+    cassette: { rows: ['kkkkk', 'kwkwk', 'kkkkk'], pal: { k: [42, 42, 48], w: [220, 220, 220] } },
+    snowglobe: { rows: ['.ccc.', 'cwgwc', '.ccc.', 'bbbbb'], pal: { c: [182, 222, 242], w: [252, 252, 252], g: [60, 142, 72], b: [122, 82, 42] } },
+    cube: { rows: ['rgb', 'ywr', 'bgy'], pal: { r: [210, 50, 40], g: [60, 170, 70], b: [50, 90, 210], y: [240, 210, 40], w: [244, 244, 244] } },
+    mug: { rows: ['www.', 'wrwh', 'wwwh', 'www.'], pal: { w: [238, 238, 232], r: [204, 52, 52], h: [204, 204, 198] } },
+    radio: { rows: ['.....a', '....a.', 'bbbbbb', 'bgbwkb', 'bgbkwb', 'bbbbbb'], pal: { a: [200, 200, 206], b: [184, 62, 50], g: [64, 44, 40], w: [240, 230, 200], k: [40, 34, 30] } },
+    tshirt: { rows: ['ww.ww', 'wwwww', '.www.', '.www.'], pal: { w: [236, 236, 230] } },
+    hawaii: { rows: ['rr.rr', 'ryrrr', '.rry.', '.yrr.'], pal: { r: [214, 60, 50], y: [250, 214, 60] } },
+    stripes: { rows: ['ww.ww', 'nnnnn', '.www.', '.nnn.'], pal: { w: [236, 236, 230], n: [40, 50, 110] } },
+    cap: { rows: ['.bbb..', 'bbbbBB'], pal: { b: [40, 110, 200], B: [28, 74, 140] } },
+    strawhat: { rows: ['..ss..', '.srrs.', 'ssssss'], pal: { s: [226, 196, 120], r: [180, 50, 40] } },
+    beanie: { rows: ['..w..', '.rrr.', 'rrrrr', 'wwwww'], pal: { r: [200, 50, 60], w: [240, 240, 236] } },
+    heartshades: { rows: ['p.pp.p', 'pppppp', '.p..p.'], pal: { p: [240, 80, 140] } },
+    tie: { rows: ['rRr', '.r.', '.r.', 'rrr', '.r.'], pal: { r: [190, 30, 40], R: [140, 20, 30] } },
     crown: { rows: ['y.y.y', 'yryby', 'yyyyy'], pal: { y: [246, 204, 60], r: [214, 40, 60], b: [60, 120, 220] } },
     box: { rows: ['.ddd.', 'dyyyd', 'ddddd'], pal: { d: [110, 74, 40], y: [236, 196, 70] } },
   };
@@ -179,6 +251,12 @@ CW.finds = (function () {
     if (env.storm > 0.5) c.stormy = true;
     else if (c.stormy && env.storm < 0.3) { c.stormy = false; c.nextAt = Math.min(c.nextAt || Infinity, now + L.gapMin({ afterStorm: true }) * 60e3); }
     if (!c.nextAt) c.nextAt = now + L.gapMin({}) * 60e3;
+    // A new day, a new outfit from what he has (preview: ?wear=hawaii.cap.tie).
+    const day = env.now.toDateString();
+    if (c.outfitDay !== day) { c.outfitDay = day; c.outfit = L.suit(c, F.wx(env)); st.save(); }
+    const pw = CW.stats && CW.stats.q && CW.stats.q.get('wear');
+    if (pw != null) { if (!F.wearPreview) { F.wearPreview = {}; for (const id of pw.split('.')) if (L.byId[id] && L.byId[id].cloth) F.wearPreview[L.byId[id].cloth] = id; } CW.guy.wear = F.wearPreview; }
+    else CW.guy.wear = c.outfit || {};
     if (!c.drift && !c.held && now >= c.nextAt && env.storm < 0.45 && w.visHalf > 16) {
       F.spawn(forced);
       forced = null;
@@ -190,8 +268,30 @@ CW.finds = (function () {
   };
 
   // ---- drawing ------------------------------------------------------------------------------------
+  // The weather as far as his clothes care.
+  F.wx = (e) => {
+    const h = e.now ? e.now.getHours() : 12;
+    return { dark: e.dark || 0, rain: e.rain || 0, sun: (e.dark || 0) < 0.2 && (e.overcast || 0) < 0.35 && h >= 10 && h < 16 };
+  };
+  // The wardrobe: a peg rail on the hut's front wall, left of the door, with what he is not wearing on it.
+  F.wardrobeX = () => { const h = S().sites.hut; return h ? h.x - 13 : null; };
+  F.hasWardrobe = () => { const st = S(), c = st.finds; return !!(c && c.wardrobe && st.st && st.st.st.hut >= 6 && !st.sites.hut.flooded); };
+  function drawWardrobe() {
+    if (!F.hasWardrobe()) return;
+    const h = S().sites.hut, c = S().finds, y = h.eave + 9, x0 = h.x - 16, g = CW.gfx;
+    g.rect(x0, y, 8, 1, g.lit([110, 76, 44]));
+    const worn = Object.values(CW.guy.wear || {});
+    const spare = L.ITEMS.filter((it) => it.cloth && c.have[it.id] && !worn.includes(it.id)).slice(0, 3);
+    spare.forEach((it, i) => {
+      const px = x0 + 1 + i * 3, sh = SPR[it.id].rows.length;
+      g.px(px + 1, y - 1, g.lit([70, 50, 30]));
+      F.drawItem(it.id, px + 1, y + sh, false);
+    });
+  }
+
   F.draw = function (env) {
     const c = S().finds;
+    drawWardrobe();
     if (c && c.drift) F.drawDrift(c.drift, env, F.drawItem, F.size);
     if (CW.salvage) CW.salvage.draw(env);
   };
@@ -221,7 +321,8 @@ CW.finds = (function () {
       g.rect(x0, y - 4, 7, 2, lid); g.rect(x0, y - 3, 7, 1, band);
       g.px(x, y - 3, lock);
       // (not what he has in his hands or on his head right now)
-      const guy = CW.guy, inUse = (id) => guy.findId === id || (guy.hat && L.byId[id].wear === guy.hat) || (id === 'bell' && bellHangs);
+      const guy = CW.guy, worn = Object.values(guy.wear || {});
+      const inUse = (id) => guy.findId === id || (guy.hat && L.byId[id].wear === guy.hat) || worn.includes(id) || (id === 'bell' && bellHangs);
       const top = L.best(c, 4).filter((id) => !inUse(id)).slice(0, 3);
       if (top[0]) F.drawItem(top[0], x, y - 5, false);
       if (top[1]) F.drawItem(top[1], x + 7, y, false);

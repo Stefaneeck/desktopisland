@@ -244,7 +244,7 @@ CW.pets = (function () {
     const w = W(), home = P.birdhouse(), guy = CW.guy;
     b.t += dt;
     const night = env.dark > 0.45 || env.storm > 0.35;
-    if (night && b.state !== 'house' && b.state !== 'tohouse') { b.state = 'tohouse'; b.t = 0; }
+    if (night && b.state !== 'house' && b.state !== 'sleep' && b.state !== 'tohouse') { b.state = 'tohouse'; b.t = 0; }
     if (b.state === 'house' || b.state === 'sleep') {
       b.x = home.perch.x; b.y = home.perch.y; b.sit = true; b.dir = 1;
       b.state = night ? 'sleep' : 'house';
@@ -537,5 +537,6 @@ CW.pets = (function () {
     }
   }
 
+  P.stepBird = stepBird; // for the tests
   return P;
 })();

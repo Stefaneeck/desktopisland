@@ -54,3 +54,26 @@ test('a forced species can be rolled for previews', () => {
   const f = F.roll({ rnd: rng(2), night: false, storm: 0, month: 5, force: 'golden' });
   assert.strictEqual(f.id, 'golden');
 });
+
+test('there are plenty of species, each with a sane size and weight range', () => {
+  const ids = F.SPECIES.map((s) => s.id);
+  assert.ok(ids.length >= 40, 'species ' + ids.length);
+  assert.strictEqual(new Set(ids).size, ids.length);
+  for (const s of F.SPECIES) assert.ok(s.len[0] <= s.len[1] && s.kg[0] <= s.kg[1], s.id);
+});
+
+test('heavy fighters are a battle of a few minutes; small or calm fish are not', () => {
+  assert.strictEqual(F.battle({ id: 'sardine', kg: 0.2 }), null);
+  assert.strictEqual(F.battle({ id: 'tuna', kg: 5 }), null);
+  assert.strictEqual(F.battle({ id: 'bream', kg: 2 }), null);
+  const b = F.battle({ id: 'tuna', kg: 20 });
+  assert.ok(b.secs >= 120 && b.secs <= 330, 'secs ' + b.secs);
+  const marlin = F.battle({ id: 'marlin', kg: 300 });
+  assert.ok(marlin.secs <= 330 && marlin.jumps);
+});
+
+test('the heavier the fish, the likelier he loses it (but never more than 60%)', () => {
+  const a = F.battle({ id: 'tuna', kg: 10 }).lose, b = F.battle({ id: 'tuna', kg: 45 }).lose, c = F.battle({ id: 'marlin', kg: 400 }).lose;
+  assert.ok(a < b && b < c, [a, b, c].join(' '));
+  assert.ok(a >= 0.1 && c <= 0.6);
+});
