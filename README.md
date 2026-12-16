@@ -10,6 +10,8 @@ A pixel-art castaway on a tiny island, living on your Windows desktop behind the
 
 He moves in right away: show the desktop (Win+D) to see him. Right-click the palm tree in the system tray for his logbook and the settings.
 
+To update, run the setup of the new version: it closes the running island, installs over it and keeps your save. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
 - Needs 64-bit Windows 10 or 11 and the Microsoft Edge WebView2 Runtime, which is part of Windows 11 (the setup links to it if it's missing). No .NET install needed. Made and tested on Windows 11; Windows 10 should work but hasn't been tried.
 - To update, run a newer setup. His island stays as it is.
 - To remove it: **Settings › Apps › Installed apps › Castaway Desktop › Uninstall**. His island (`%LOCALAPPDATA%\Castaway`) is kept, unless you tick the box to delete it too.
@@ -212,7 +214,7 @@ To make the setup for other people, set `<Version>` in `host\Castaway.csproj` an
 powershell -ExecutionPolicy Bypass -File build-installer.ps1
 ```
 
-That gives `dist\CastawayDesktop-Setup-<version>.exe` (about 47 MB): one self-contained exe with .NET, the scene and the WebView2 loader inside. Run from anywhere but its install folder, it is the setup (`host\Setup.cs`); `--silent` installs without asking, `--no-autostart` leaves startup off. Attach it to a release on GitHub.
+That gives `dist\CastawayDesktop-Setup-<version>.exe` (about 47 MB): one self-contained exe with .NET, the scene and the WebView2 loader inside. Run from anywhere but its install folder, it is the setup (`host\Setup.cs`); `--silent` installs without asking, `--no-autostart` leaves startup off. Add the version's lines to the top of `CHANGELOG.md`, then make a release on GitHub: pick the version's tag, paste that version's changelog section into the description and attach the exe.
 
 ## How it gets behind the icons
 
