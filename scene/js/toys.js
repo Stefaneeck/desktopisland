@@ -1,8 +1,9 @@
 // Salvage: picking up what washed ashore and putting it on his pile; and the toys he keeps from it:
-// drumming on the barrel by the fire, floating in the old tire, casting the fishing net, surfing on a plank.
+// drumming on the barrel by the fire, floating in the old tire, casting the fishing net, surfing on a plank,
+// and (rarely, until it ends up in the sea) kicking a football about.
 (function () {
   const B = CW.brain, A = B.A;
-  const { wait, hold, walkTo, outward, shoreFor, headY, say, rnd, pick, log } = B.h;
+  const { wait, hold, walkTo, outward, shoreFor, headY, hop, say, rnd, pick, log } = B.h;
   const G = () => CW.guy, W = () => CW.world, FX = () => CW.fx, S = () => CW.structures;
   const SL = CW.salvageLogic, SV = CW.salvage, g = CW.gfx;
   const BIG = ['wood', 'plank', 'crate', 'barrel', 'tire'];
@@ -10,9 +11,9 @@
   const have = (id) => (S().salvage && S().salvage.have[id]) | 0;
 
   // ---- collecting -------------------------------------------------------------------------------
-  const FIRST = { wood: 'DRIFTWOOD!', plank: 'A PLANK!', rope: 'ROPE!', cloth: 'SAILCLOTH!', crate: 'A CRATE!', barrel: 'A BARREL!', tire: 'A TIRE?', net: 'A NET!' };
+  const FIRST = { wood: 'DRIFTWOOD!', plank: 'A PLANK!', rope: 'ROPE!', cloth: 'SAILCLOTH!', crate: 'A CRATE!', barrel: 'A BARREL!', tire: 'A TIRE?', net: 'A NET!', ball: 'A FOOTBALL!' };
   const AGAIN = { wood: ['MORE WOOD', 'GOOD LOG', 'FIREWOOD'], plank: ['ANOTHER PLANK', 'NICE BOARD'], rope: ['MORE ROPE', 'HANDY'], cloth: ['MORE CLOTH', 'SAILCLOTH'], crate: ['ANOTHER CRATE', 'EMPTY...'] };
-  const THEN = { barrel: 'A DRUM!', tire: 'A FLOATIE!', net: 'FISH, BEWARE', plank: 'A SURFBOARD?' };
+  const THEN = { barrel: 'A DRUM!', tire: 'A FLOATIE!', net: 'FISH, BEWARE', plank: 'A SURFBOARD?', ball: 'GAME ON!' };
 
   A.gather = function* () {
     const guy = G(), w = W(), st = S(), c = st.salvage;
@@ -44,7 +45,7 @@
       yield* hold(big ? 'carry' : 'stand', 1.8, null, look);
       if (!had && THEN[id]) { say(THEN[id], 1.6); yield* hold(big ? 'carry' : 'stand', 1.6, null, look); }
       const home = SV.homeX(id);
-      yield* walkTo(home + (id === 'tire' || id === 'barrel' ? 4 : -3), { carry: big, speed: big ? 11 : 14 });
+      yield* walkTo(home + (id === 'tire' || id === 'barrel' || id === 'ball' ? 4 : -3), { carry: big, speed: big ? 11 : 14 });
       yield* hold('crouch', 0.9);
       st.addSalvage(id);
       c.held = null; st.save();
@@ -140,7 +141,7 @@
       yield* hold('crouch', 0.8);
     } finally { guy.prop = null; guy.salvageId = null; SV.inUse = {}; }
   };
-  B.addCalm('floatie', 2, (e) => (have('tire') && e.sun.alt > 15 && B.part(e) === 'day' && e.storm < 0.1 && e.wind < 0.45 ? 1.2 : 0), 480);
+  B.addCalm('floatie', 2, (e) => (have('tire') && !(CW.shark && CW.shark.active()) && e.sun.alt > 15 && B.part(e) === 'day' && e.storm < 0.1 && e.wind < 0.45 ? 1.2 : 0), 480);
 
   // ---- the fishing net --------------------------------------------------------------------------------
   function drawNet(n) {
@@ -309,5 +310,147 @@
     guy.swim = false; guy.free = false; guy.bed = null; guy.x = w.clampX(guy.x);
     board.x = guy.x + guy.face * 3; board.y = w.groundY(guy.x) - 1;
   }
-  B.addCalm('surf', 2, (e) => (have('plank') && e.dark < 0.3 && e.storm < 0.25 && B.part(e) === 'day' ? 0.6 + e.wind : 0), 480);
+  B.addCalm('surf', 2, (e) => (have('plank') && !(CW.shark && CW.shark.active()) && e.dark < 0.3 && e.storm < 0.25 && B.part(e) === 'day' ? 0.6 + e.wind : 0), 480);
+
+  // ---- the football ---------------------------------------------------------------------------------
+  // Keepy-uppy (he remembers his best), a few headers, a shot at the palm trunk; now and then a big kick
+  // lands it in the sea: mostly he swims out for it, sometimes it floats off and that's the end of the ball.
+  A.football = function* () {
+    const guy = G(), w = W(), st = S(), c = st.salvage;
+    if (!have('ball')) return;
+    const home = SV.ballX();
+    yield* walkTo(home - 4);
+    guy.face = 1;
+    yield* hold('crouch', 0.7);
+    SV.inUse = { ball: 1 };
+    // Where the ball is: at his feet while he dribbles, else wherever it was kicked.
+    const ball = { x: home, y: w.groundY(home), dribble: false, gone: false };
+    const at = () => (ball.dribble ? [guy.x + guy.face * 3, w.groundY(guy.x + guy.face * 3)] : [ball.x, ball.y]);
+    B.props.ball = { front: true, draw: () => { if (!ball.gone) { const [x, y] = at(); SV.drawItem('ball', x, y, false); } } };
+    const foot = () => w.groundY(guy.x) - 2;
+    const kickPose = (leg, k, extra) => guy.setPose('stand', Object.assign(leg ? { l1h: 3 + 55 * k, l1k: 25 * k } : { l2h: -3 + 55 * k, l2k: 25 * k }, { a1s: 30, a2s: -30, a1e: 20, a2e: 20 }, extra || {}));
+    let lost = false;
+    try {
+      ball.dribble = true;
+      const spot = Math.round((w.fire.x + w.palm.x) / 2);
+      yield* walkTo(spot, { speed: 12 });
+      ball.dribble = false; [ball.x, ball.y] = at();
+
+      // Keepy-uppy.
+      say(pick(['KEEPY-UPPY', 'WATCH THIS', 'OLE!']), 1.4);
+      yield* hold('stand', 1, null, { head: 14 });
+      const n = 2 + Math.floor(Math.pow(Math.random(), 1.6) * 22);
+      for (let i = 1; i <= n; i++) {
+        const T = rnd(0.65, 0.85), h = rnd(7, 12), leg = i % 2;
+        yield* wait(T, (t) => {
+          const u = Math.min(1, t / T);
+          ball.x = guy.x + guy.face * 3; ball.y = foot() - h * 4 * u * (1 - u);
+          kickPose(leg, Math.max(0, 1 - u * 5), { head: 14 - 16 * Math.sin(Math.PI * u) });
+        });
+        if (i >= 3) say(String(i), 0.55);
+      }
+      // Missed it: it bounces off and rolls away.
+      const rollTo = w.clampX(guy.x + guy.face * rnd(8, 16));
+      yield* wait(1.4, (t, dt) => { ball.x = toward(ball.x, rollTo, 14 * dt); ball.y = w.groundY(ball.x) - Math.round(Math.abs(Math.sin(t * 7)) * 3 * Math.max(0, 1 - t)); kickPose(0, 0, { head: 10 }); });
+      if (n > (c.juggle | 0) && n >= 5) {
+        const before = c.juggle | 0;
+        c.juggle = n; st.save();
+        say('RECORD! ' + n, 1.8);
+        yield* hop(1.6);
+        // Worth writing down when it passes 10, 20, ...
+        if (n >= 10 && Math.floor(n / 10) > Math.floor(before / 10) && CW.journal) CW.journal.add('salvage', `Did ${n} keepy-uppies with the football. A new record.`, { id: 'ball' });
+      } else say(pick(['OOPS', 'ARGH', 'NEARLY', n + '. NOT BAD']), 1.3);
+      yield* walkTo(ball.x - guy.face * 3);
+
+      // A few headers, from a throw.
+      if (Math.random() < 0.45) {
+        guy.face = Math.random() < 0.5 ? 1 : -1;
+        yield* hold('crouch', 0.6);
+        const top = () => headY() - 1, k = 2 + Math.floor(Math.random() * 4);
+        say('HEADERS!', 1.2);
+        for (let i = 0; i < k; i++) {
+          const T = 0.8, h = rnd(8, 12);
+          yield* wait(T, (t) => { const u = Math.min(1, t / T); ball.x = guy.x + guy.face; ball.y = top() - h * 4 * u * (1 - u); guy.setPose('stand', { head: -20 + (u < 0.15 ? 14 : 0), a1s: 20, a2s: -20, lean: -4 }); });
+        }
+        yield* wait(0.5, (t) => { ball.y = Math.min(foot() - 6, ball.y + 2); guy.setPose('stand', { a1s: 80, a2s: 80, a1e: 30, a2e: 30, head: 10 }); });
+        ball.dribble = true;
+        say(pick(['TA-DA', 'GOAL!', 'HE SCORES']), 1.3);
+        yield* hold('cheer', 1.3);
+      }
+
+      // A shot at the palm trunk: it bounces back. Sometimes a coconut comes down too.
+      if (Math.random() < 0.6) {
+        ball.dribble = true;
+        yield* walkTo(w.palm.x - 22, { speed: 12 });
+        guy.face = 1; ball.dribble = false; [ball.x, ball.y] = at();
+        yield* hold('stand', 0.6, null, { head: 6 });
+        const x0 = ball.x, x1 = w.palm.x - 2;
+        yield* wait(0.45, (t) => { const u = Math.min(1, t / 0.45); ball.x = x0 + (x1 - x0) * u; ball.y = w.groundY(ball.x) - Math.sin(Math.PI * u) * 5; kickPose(1, Math.max(0, 1 - u * 3)); });
+        w.palm.shake = Math.max(w.palm.shake, 0.7);
+        if (w.coconuts > 0 && Math.random() < 0.25) { w.dropCoconut(); say('BONK', 1.2); }
+        const back = guy.x + 3;
+        yield* wait(0.9, (t, dt) => { ball.x = toward(ball.x, back, 22 * dt); ball.y = w.groundY(ball.x); });
+        say(pick(['GOAL!', 'POST!', 'SAVED BY THE PALM']), 1.4);
+        yield* hold('cheer', 1.2);
+      }
+
+      // The big one: into the sea.
+      if (Math.random() < 0.12) {
+        ball.dribble = false; [ball.x, ball.y] = at();
+        const side = outward(guy.x), shore = side < 0 ? w.shoreL + 1 : w.shoreR - 1, wl = Math.round(w.wl);
+        guy.face = side;
+        say('BIG ONE!', 1);
+        yield* hold('stand', 0.8, null, { head: 6 });
+        const x0 = ball.x, y0 = ball.y, x1 = shore + side * rnd(14, 24);
+        yield* wait(1.3, (t) => { const u = Math.min(1, t / 1.3); ball.x = x0 + (x1 - x0) * u; ball.y = y0 + (wl - y0) * u - Math.sin(Math.PI * u) * 26; kickPose(1, Math.max(0, 1 - u * 4)); });
+        FX().splash(x1, wl, 5);
+        ball.y = wl;
+        say('NOOO!', 1.2);
+        yield* walkTo(shore, { speed: 18 });
+        guy.face = side;
+        const shark = CW.shark && CW.shark.active();
+        if (shark || Math.random() < 0.35) {
+          // It drifts off on the current; he watches it go.
+          yield* hold('stand', rnd(6, 9), (t, dt) => { ball.x += side * 3 * dt; ball.y = wl + Math.round(Math.sin(t * 2) * 0.6); }, { head: 4, a1s: 120, a1e: 40 });
+          say(shark ? 'NOT WITH THAT SHARK THERE' : pick(['BYE, BALL', 'COME BACK!', 'THERE IT GOES']), 2);
+          yield* hold('slump', 3, (t, dt) => { ball.x += side * 3 * dt; });
+          ball.gone = true; lost = true;
+          c.have.ball = 0; st.save();
+          if (CW.journal) CW.journal.add('salvage', 'Kicked the football into the sea and it floated off. I miss it already.', { id: 'ball' });
+          log('football lost at sea');
+        } else {
+          // Swim out, push it back in.
+          guy.free = true; guy.swim = true;
+          FX().splash(guy.x + side * 2, wl, 4);
+          const swimTo = (tx, push) => wait(30, (t, dt) => {
+            guy.x = toward(guy.x, tx, 6 * dt); guy.bed = wl + 3; guy.face = Math.sign(tx - guy.x) || guy.face;
+            const s = Math.sin(t * 6);
+            guy.setPose('swim', { a1s: 170 + s * 40, a2s: 150 - s * 40, l1h: 10 + s * 15, l2h: -10 - s * 15 });
+            if (push) { ball.x = guy.x + guy.face * 5; ball.y = wl; } else ball.y = wl + Math.round(Math.sin(t * 2) * 0.6);
+            if (guy.x === tx) return false;
+          });
+          yield* swimTo(x1 - side * 4, false);
+          yield* swimTo(shore, true);
+          guy.swim = false; guy.free = false; guy.bed = null; guy.x = w.clampX(guy.x);
+          ball.dribble = true;
+          yield* hold('stand', 1.4, () => { guy.jitter = 0.8; if (Math.random() < 0.3) FX().drip(guy.x, w.groundY(guy.x) - 12, 1); });
+          guy.jitter = 0;
+          say(pick(['GOT IT', 'PHEW', 'SALTY BALL']), 1.4);
+          yield* hold('stand', 1.2);
+        }
+      }
+
+      if (!lost) {
+        ball.dribble = true;
+        yield* walkTo(home - 3, { speed: 12 });
+        ball.dribble = false; ball.x = home; ball.y = w.groundY(home);
+        yield* hold('crouch', 0.6);
+      }
+    } finally {
+      delete B.props.ball; SV.inUse = {};
+      guy.swim = false; guy.free = false; guy.bed = null; guy.jitter = 0;
+      guy.x = w.clampX(guy.x);
+    }
+  };
+  B.addCalm('football', 2, (e) => (have('ball') && B.since('football') > 2.5 * 3600 && e.dark < 0.3 && e.storm < 0.3 && !(e.rain > 0.2) && (B.part(e) === 'day' || B.part(e) === 'morning') ? 0.3 : 0), 480);
 })();

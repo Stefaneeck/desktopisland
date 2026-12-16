@@ -62,6 +62,10 @@ CW.journalLogic = (function () {
     if (c.id === 'serpent') return 'Something enormous took the bait, the line and my rod. A sea serpent?! Nobody will believe me.';
     if (c.id === 'golden') return 'A golden fish! I let it go and made a wish. Not telling what.';
     if (c.id === 'puffer') return 'A pufferfish blew itself up at me. Threw it back.';
+    if (c.id === 'can') return 'Caught a tin can. Put it on the beach with the rest of the rubbish.';
+    if (c.id === 'lionfish') return 'A lionfish. Got a spine in my thumb. Let it go, very carefully.';
+    if (c.id === 'clown') return 'A tiny clownfish. Far too cute to keep, so back it went.';
+    if (c.id === 'reefshark') return `A reef shark took the bait! About ${kg(c.kg)}. I let it go, quickly.`;
     let s = `Caught ${an(lower(c.name))}, ${kg(c.kg)}.`;
     if (rec.first) s += ' My first one!';
     else if (rec.best) s += ' Biggest one yet!';
@@ -72,8 +76,10 @@ CW.journalLogic = (function () {
   }
 
   // Everyday catches share one line per day: d = {n: {id: count}, kg, kept}.
-  const ONE = { sardine: 'a sardine', mackerel: 'a mackerel', bream: 'a sea bream', snapper: 'a snapper', tuna: 'a tuna', squid: 'a squid', boot: 'an old boot', puffer: 'a pufferfish', moonfish: 'a moonfish', swordfish: 'a swordfish' };
-  const MANY = { sardine: 'sardines', mackerel: 'mackerel', bream: 'sea bream', snapper: 'snappers', tuna: 'tuna', squid: 'squid', boot: 'old boots', puffer: 'pufferfish', moonfish: 'moonfish', swordfish: 'swordfish' };
+  const ONE = { sardine: 'a sardine', mackerel: 'a mackerel', bream: 'a sea bream', snapper: 'a snapper', tuna: 'a tuna', squid: 'a squid', boot: 'an old boot', puffer: 'a pufferfish', moonfish: 'a moonfish', swordfish: 'a swordfish',
+    mullet: 'a mullet', garfish: 'a garfish', parrot: 'a parrotfish', grouper: 'a grouper', barracuda: 'a barracuda', mahi: 'a mahi-mahi', lionfish: 'a lionfish', eel: 'an eel', can: 'a tin can', clown: 'a clownfish', reefshark: 'a reef shark' };
+  const MANY = { sardine: 'sardines', mackerel: 'mackerel', bream: 'sea bream', snapper: 'snappers', tuna: 'tuna', squid: 'squid', boot: 'old boots', puffer: 'pufferfish', moonfish: 'moonfish', swordfish: 'swordfish',
+    mullet: 'mullet', garfish: 'garfish', parrot: 'parrotfish', grouper: 'groupers', barracuda: 'barracudas', mahi: 'mahi-mahi', lionfish: 'lionfish', eel: 'eels', can: 'tin cans', clown: 'clownfish', reefshark: 'reef sharks' };
   function dayCatchLine(d) {
     const parts = Object.entries(d.n || {}).sort((a, b) => b[1] - a[1]).map(([id, n]) => (n === 1 ? ONE[id] || 'a fish' : n + ' ' + (MANY[id] || id)));
     const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || 'nothing';
@@ -104,6 +110,7 @@ CW.journalLogic = (function () {
     cloth: () => 'A piece of sailcloth washed up. From a ship?', crate: () => 'An old crate washed ashore. Empty, sadly.',
     barrel: () => 'Rolled a barrel up the beach. It makes a fine drum.', tire: () => 'An old tire washed up. Who loses a tire at sea?',
     net: () => 'Found a fishing net. Now I can fish the lazy way.',
+    ball: () => 'A FOOTBALL washed up! Still pumped up and everything. Game on.',
   };
   const salvageLine = (id, n) => (SALVAGE[id] ? SALVAGE[id](n || 1) : 'Dragged something out of the water.');
   const BUILD = {

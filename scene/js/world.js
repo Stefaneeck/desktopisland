@@ -42,7 +42,7 @@ CW.world = (function () {
     w.cx0 = w.cx = Math.round(g.W * CW.config.islandX);
     w.quakeT = 0;
     w.falling = [];
-    w.R = CW.map.islandRadius(st.diskFree);
+    w.R = islandTarget(st);
     w.castle.stage = w.saved.castle | 0;
     w.coconuts = Number.isFinite(w.saved.coconuts) ? w.saved.coconuts : 3;
     // Junk that is already in the bin is already on the beach at start (also after a resize: start over).
@@ -50,6 +50,12 @@ CW.world = (function () {
     const n = CW.map.junkCount(st.binCount);
     for (let i = 0; i < n; i++) addJunk(true);
   };
+
+  // Full size, or by free disk space when config.islandFromDisk is on (preview: ?disk=0.2&islanddisk).
+  function islandTarget(st) {
+    const byDisk = CW.config.islandFromDisk || (CW.stats.q && CW.stats.q.has('islanddisk'));
+    return CW.map.islandRadius(byDisk ? st.diskFree : 1);
+  }
 
   // Height profile of the sand mound.
   w.top = function (x) {
@@ -97,8 +103,8 @@ CW.world = (function () {
       if (f.y >= w.groundY(f.x)) { f.done = true; w.beach.push({ kind: f.kind, x: w.clampX(f.x), t: 0, life: 900 }); CW.fx.puff(f.x, w.groundY(f.x), [226, 200, 140], 4); }
     }
     w.falling = w.falling.filter((f) => !f.done);
-    // Island size eases toward the disk reading.
-    const Rt = CW.map.islandRadius(st.diskFree);
+    // Island size eases toward the disk reading (when that is switched on).
+    const Rt = islandTarget(st);
     w.R += (Rt - w.R) * (1 - Math.exp(-dt / 4));
     w.Hm = 9 + w.R * 0.09;
     w.wl = w.baseY - env.tide * 2.5;

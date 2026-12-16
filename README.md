@@ -21,12 +21,12 @@ The island reacts to your PC:
 
 | Your PC | On the island |
 |---|---|
-| Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed at 23:00 and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
-| Free space on C: | Island size. With 10% free or more there is room for everything he builds, and the island keeps growing a little up to 50% free (a flowering bush appears at the left palm). Below 10% the sea creeps in and takes the garden and the raft spot first; under 3% it is a speck. Free up space and the beach comes back. |
+| Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed somewhere between 21:00 and 23:00 (a different time each night) and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve. Day and night can be switched off in the tray menu. |
+| Free space on C: | Switched off for now: the island is always full size. (With `islandFromDisk: true` in `config.js` the island follows the free space on C: again: room for everything from 10% free, the sea creeping in below that, a speck under 3%.) |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
 | CPU load (smoothed over ~20 s) | Weather: calm when idle, wind and waves when busy, a storm with rain and lightning when the CPU is maxed out. A shark circles when it's rough. |
 | Days since last restart | Beard length. After a restart he shaves it off. |
-| No keyboard or mouse for 5 minutes | He naps in the hammock. When you're back he wakes up and waves. |
+| No keyboard or mouse for 5 minutes | He naps in the hammock. When you're back he wakes up and waves. (On some afternoons he also takes a short nap of his own, now and then.) |
 
 ### Desktop icons
 
@@ -55,7 +55,7 @@ Work time builds up while your PC is on, even when the desktop is covered (3 h p
 
 ### Fishing
 
-Sardine, mackerel, sea bream and snapper most of the time; tuna, pufferfish (thrown back, puffed up), squid (squirts ink at him) and the odd old boot now and then. Rare: a swordfish, and a glowing moonfish that only bites at night. Very rare: a golden fish, which he lets go with a wish. Legendary: a sea serpent that takes his rod. Every catch has a size and weight. He keeps a log of his personal bests ("RECORD!"), hangs his first tuna, swordfish and moonfish as trophies from a stick on the palm, and keeps up to 4 fish in a basket (a drying rack once the hut has walls).
+Sardine, mackerel, sea bream, snapper, mullet and garfish most of the time; tuna, parrotfish, grouper, barracuda, mahi-mahi, an eel (mostly at night, "SLIPPERY"), pufferfish (thrown back, puffed up), lionfish ("OUCH!", let go carefully), squid (squirts ink at him) and the odd old boot or tin can now and then. Rare: a swordfish, a glowing moonfish that only bites at night, a tiny clownfish (far too cute to keep) and a reef shark ("SHARK!", let go quickly). Very rare: a golden fish, which he lets go with a wish. Legendary: a sea serpent that takes his rod. Every catch has a size and weight, and now and then a big one gets away. He keeps a log of his personal bests ("RECORD!"), hangs a first or record tuna, swordfish, moonfish, barracuda, mahi-mahi or grouper as a trophy from a stick on the palm (for a day: he takes it down at night), and keeps up to 4 fish in a basket (a drying rack once the hut has walls).
 
 ### Kitchen
 
@@ -91,6 +91,7 @@ Plain flotsam washes up more often than treasure: every 20 to 50 minutes, and wi
 | barrel | 1 | a drum by the fire, mostly in the evening |
 | old tire | 1 | leans against the palm; on calm sunny days he floats in it just off the beach |
 | fishing net | 1 | hangs on the post; he throws it from the shallows (a few sardines, seaweed, nothing, or a boot) |
+| football | 1 | very rare (about 1 wash-up in 100). Lies on the sand by the fire. He does keepy-uppies (and remembers his record), headers, and shots at the palm trunk that sometimes bring a coconut down. Now and then a big kick lands it in the sea: mostly he swims out for it, sometimes it floats off, and then one day another may wash up |
 
 Once a type hits its limit it stops turning up.
 
@@ -104,11 +105,17 @@ It takes 3 to 5 visits, so a day or a few of desktop time, before one becomes a 
 - **Moss the turtle:** a little raft with a sailcloth shade off the left beach (3 driftwood, sailcloth, rope). Moss basks on it, swims, and comes ashore when called. Sometimes they race, and Moss wins.
 - **Bubbles the fish:** a rock pool by the right beach. No materials, he carries four stones. Bubbles swims laps and jumps for crumbs.
 
-Once a pet has a home it stops visiting. Instead he plays with it now and then.
+Once a pet has a home it stops visiting. Instead he plays with it now and then. He keeps two pets at most: with two friends, the third kind stays away.
 
 ### Sea life
 
 Now and then a few dark fish shadows glide past the island just under the surface, or a small school of silver fish swirls through open water. One group at a time, every few minutes, in daylight and calm weather.
+
+### Swimming and the shark
+
+On about half the days, in calm dry weather, he goes for a swim: never far from the beach. He swims a few lengths, floats on his back with his hands behind his head, dives under and comes up with a "PFFAH!", or waves at the island, then shakes himself dry.
+
+Very rarely, after something goes wrong at sea (a fish that got away, a reef shark he let go, a raft trip that ended with a shark), a shark hangs around for the best part of a day. Its fin shows off the shore on his side of the island for a few minutes, goes under, and comes back half an hour or an hour later, while he fishes, plays or just sits. He keeps an eye on it from where he sits, or goes to the water's edge to shout at it ("FIND YOUR OWN FISH") and sometimes throws a shell so it goes under. It may take a fish right off his line. While it's around he doesn't swim, float or surf, and the raft stays on the beach. It won't come back for at least ten days after.
 
 ### Rain
 
@@ -165,15 +172,18 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `warp=30` | fast-forward 30 scene seconds before the first frame |
   | `proj=hut:5,garden:3,raft:5,lookout:0,budget:9` | set the project stages; `budget` is banked work hours, so he builds on screen. Also `basket:3`, `shells:12`, `marks:9` (tally), `tries:2` (raft launches), `trophy:tuna.swordfish`, `doodle:SOS.heart` |
   | `pantry=tomato:2,clams:2,seaweed:1` | stock the pantry (`fish` comes from `basket`, coconuts from the palm) |
-  | `fish=golden` | the next bite is this species (`sardine`, `mackerel`, `bream`, `snapper`, `tuna`, `puffer`, `squid`, `boot`, `swordfish`, `moonfish`, `golden`, `serpent`) |
+  | `fish=golden` | the next bite is this species (`sardine`, `mackerel`, `bream`, `snapper`, `mullet`, `garfish`, `parrot`, `grouper`, `barracuda`, `mahi`, `lionfish`, `eel`, `tuna`, `puffer`, `squid`, `boot`, `can`, `swordfish`, `moonfish`, `clown`, `reefshark`, `golden`, `serpent`) |
   | `raft=shark` | how the next raft trip ends (`sink`, `shark`, `wave`, `home`) |
   | `finds=coin:5.duck.bell.map` | start with the sea chest and these treasures in it (`id:count`, separated by dots) |
   | `find=crown` | the next thing to wash ashore, a few seconds after start (`seaglass`, `starfish`, `conch`, `float`, `coin`, `duck`, `compass`, `watch`, `shipbottle`, `bell`, `map`, `pearl`, `hat`, `crown`) |
-  | `salvage=wood:3,plank:2,barrel,tire,net` | start with this on the salvage pile (`wood`, `plank`, `rope`, `cloth`, `crate`, `barrel`, `tire`, `net`) |
+  | `salvage=wood:3,plank:2,barrel,tire,net` | start with this on the salvage pile (`wood`, `plank`, `rope`, `cloth`, `crate`, `barrel`, `tire`, `net`, `ball`) |
   | `wash=barrel` | the next salvage to wash ashore, a few seconds after start |
   | `pets=bird:home,turtle:3,fish:friend` | pet progress: a trust number, `friend` (no home yet) or `home` (`bird`, `turtle`, `fish`) |
   | `visit=turtle` | this visitor comes by right away |
   | `sealife=shadows` | fish under the water right away (`shadows` or `school`) |
+  | `stalker` | the shark is around for the day and shows its fin a few seconds in |
+  | `swim=float.dive` | what he does on a swim (`act=swim`): `float`, `dive`, `lap`, `wave` |
+  | `disk=0.2&islanddisk` | island size by free disk space (here 20%), as with `islandFromDisk` on |
   | `daynight=0` | day and night off: always daytime |
   | `tz=Australia/Sydney` | sun and moon for this time zone's city (`lat=-33.9&lon=151.2` for an exact spot) |
   | `rain=0.7` | rain right now, at this strength (0 to 1) |

@@ -14,6 +14,9 @@ CW.petLogic = (function () {
   // Materials for each home, from his salvage pile (any one option will do).
   const HOUSE = { bird: [{ plank: 2 }, { crate: 1 }], turtle: [{ wood: 3, cloth: 1, rope: 1 }], fish: [{}] };
   const QUIET = 10; // minutes without visitors after each visit
+  const MAX_PETS = 2; // friends at once: with two, the third kind stays away
+  const isPet = (st, k) => st[k].trust >= KINDS[k].need;
+  const petKinds = (st) => Object.keys(KINDS).filter((k) => isPet(st, k));
 
   function one(o, need) {
     o = o && typeof o === 'object' ? o : {};
@@ -58,10 +61,11 @@ CW.petLogic = (function () {
   // Whose visit is due: the one that has waited longest. Pets with a home live here and do not visit.
   function due(st, now, e) {
     if (now < (st.quietUntil || 0)) return null;
+    const full = petKinds(st).length >= MAX_PETS;
     let best = null;
     for (const k in KINDS) {
       const t = st.nextAt[k];
-      if (st[k].home || !t || t > now || !canVisit(k, e)) continue;
+      if (st[k].home || !t || t > now || !canVisit(k, e) || (full && !isPet(st, k))) continue;
       if (!best || t < st.nextAt[best]) best = k;
     }
     return best;
@@ -76,7 +80,17 @@ CW.petLogic = (function () {
     return null;
   }
 
-  return { KINDS, HOUSE, QUIET, normalize, stage, visit, reach, canVisit, due, gapMin, houseNeeds };
+  // More friends than MAX_PETS (a save from before the limit): the newest friends (fewest visits) move on.
+  // Returns the kinds that left; they start over as strangers.
+  function trim(st) {
+    const p = petKinds(st);
+    if (p.length <= MAX_PETS) return [];
+    const gone = p.sort((a, b) => st[a].visits - st[b].visits).slice(0, p.length - MAX_PETS);
+    for (const k of gone) { st[k] = { trust: 0, home: false, visits: 0 }; st.nextAt[k] = 0; }
+    return gone;
+  }
+
+  return { KINDS, HOUSE, QUIET, MAX_PETS, normalize, stage, visit, reach, canVisit, due, gapMin, houseNeeds, isPet, petKinds, trim };
 })();
 
 CW.pets = (function () {

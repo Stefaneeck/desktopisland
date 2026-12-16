@@ -1,10 +1,11 @@
-// Useful things washing ashore: building stock (driftwood, planks, rope, sailcloth, crates) and a few toys
-// (barrel, old tire, fishing net). What can turn up is pure logic (CW.salvageLogic); the item drifting in and
+// Useful things washing ashore: building stock (driftwood, planks, rope, sailcloth, crates), a few toys
+// (barrel, old tire, fishing net) and, very rarely, something to play with (a football). What can turn up is pure logic (CW.salvageLogic); the item drifting in and
 // his pile under the hammock are CW.salvage. Collecting and playing: toys.js. Pet houses: petcare.js.
 window.CW = window.CW || {};
 CW.salvageLogic = (function () {
   // w: relative chance per wash-up (they add up to 100). max: how many he keeps; a full pile stops that
-  // thing from washing up. use: 'build' gets used up, a 'toy' he keeps.
+  // thing from washing up. use: 'build' gets used up, a 'toy' he keeps. rare: a chance of its own per wash-up,
+  // apart from the rest (so it stays rare however full his pile is); it can be lost again (the ball).
   const ITEMS = [
     { id: 'wood', name: 'DRIFTWOOD', w: 30, max: 8, use: 'build' },
     { id: 'plank', name: 'PLANK', w: 22, max: 6, use: 'build' },
@@ -14,6 +15,7 @@ CW.salvageLogic = (function () {
     { id: 'barrel', name: 'BARREL', w: 6, max: 1, use: 'toy' },
     { id: 'tire', name: 'OLD TIRE', w: 5, max: 1, use: 'toy' },
     { id: 'net', name: 'FISHING NET', w: 5, max: 1, use: 'toy' },
+    { id: 'ball', name: 'FOOTBALL', w: 0, rare: 0.01, max: 1, use: 'toy' },
   ];
   const byId = {};
   for (const it of ITEMS) byId[it.id] = it;
@@ -25,14 +27,15 @@ CW.salvageLogic = (function () {
     for (const k in o.have || {}) { const n = Math.floor(+o.have[k]); if (byId[k] && n > 0) have[k] = Math.min(byId[k].max, n); }
     const d = o.drift;
     const drift = d && byId[d.id] ? { id: d.id, side: d.side < 0 ? -1 : 1, landed: !!d.landed, dx: Number.isFinite(d.dx) ? d.dx : 0 } : null;
-    return { v: 1, have, drift, held: byId[o.held] ? o.held : null, nextAt: Number.isFinite(o.nextAt) ? o.nextAt : 0, stormy: !!o.stormy };
+    return { v: 1, have, drift, held: byId[o.held] ? o.held : null, nextAt: Number.isFinite(o.nextAt) ? o.nextAt : 0, stormy: !!o.stormy, juggle: Math.max(0, Math.floor(+o.juggle) || 0) };
   }
 
   // The next thing to wash up (an item), or null when his pile is full of everything.
   function roll(o) {
     const rnd = o.rnd || Math.random, have = o.have || {};
     if (o.force && byId[o.force]) return byId[o.force];
-    const open = ITEMS.filter((it) => (have[it.id] | 0) < it.max);
+    for (const it of ITEMS) if (it.rare && (have[it.id] | 0) < it.max && rnd() < it.rare) return it;
+    const open = ITEMS.filter((it) => it.w > 0 && (have[it.id] | 0) < it.max);
     if (!open.length) return null;
     let r = rnd() * open.reduce((a, x) => a + x.w, 0);
     for (const x of open) if ((r -= x.w) <= 0) return x;
@@ -80,6 +83,7 @@ CW.salvage = (function () {
     barrel: { rows: ['.bbb.', 'hhhhh', 'bbBbb', 'hhhhh', '.bbb.'], pal: { b: [150, 100, 56], B: [176, 124, 72], h: [84, 84, 92] } },
     tire: { rows: ['.kkkk.', 'kk..kk', 'k....k', 'kk..kk', '.kkkk.'], pal: { k: [38, 38, 44] } },
     net: { rows: ['.n.n.', 'nnnnn', 'n.o.n', 'nnnnn'], pal: { n: [96, 124, 110], o: [236, 120, 60] } },
+    ball: { rows: ['wkw', 'kwk', 'wkw'], pal: { w: [246, 246, 240], k: [40, 40, 48] } },
   };
   V.SPR = SPR;
   V.size = (id) => (SPR[id] ? [SPR[id].rows[0].length, SPR[id].rows.length] : [0, 0]);
@@ -97,7 +101,9 @@ CW.salvage = (function () {
   // The tire leans on the palm; the barrel stands by the fire (on the side away from his pantry).
   V.tireX = () => Math.round(W().palm.x + 6);
   V.barrelX = function () { const w = W(), side = w.cx > w.fire.x ? 1 : -1; return Math.round(w.fire.x - side * 10); };
-  V.homeX = (id) => (id === 'tire' ? V.tireX() : id === 'barrel' ? V.barrelX() : V.pileX());
+  // The ball lies on the open sand between the fire and the palm.
+  V.ballX = () => Math.round(W().fire.x + 20);
+  V.homeX = (id) => (id === 'tire' ? V.tireX() : id === 'barrel' ? V.barrelX() : id === 'ball' ? V.ballX() : V.pileX());
 
   // ---- washing up -------------------------------------------------------------------------------
   let forced = null, forcedDone = false;
@@ -171,6 +177,7 @@ CW.salvage = (function () {
     if (n('net')) V.drawItem('net', P, hy + 4, false);
     if (n('tire')) { const tx = V.tireX(); V.drawItem('tire', tx, gy(tx), false); }
     if (n('barrel')) { const bx = V.barrelX(); V.drawItem('barrel', bx, gy(bx), false); }
+    if (n('ball')) { const bx = V.ballX(); V.drawItem('ball', bx, gy(bx), false); }
     void env;
   };
 

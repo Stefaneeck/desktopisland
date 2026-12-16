@@ -72,3 +72,17 @@ test('something washes up every 12-35 minutes, a lot after a storm', () => {
     assert.ok(b >= 2 && b <= 6, 'storm gap ' + b);
   }
 });
+
+test('a football washes up very rarely, and only if he has none', () => {
+  const rnd = rng(4), n = 200000;
+  let balls = 0;
+  for (let i = 0; i < n; i++) if (L.roll({ rnd, have: {} }).id === 'ball') balls++;
+  assert.ok(balls / n > 0.006 && balls / n < 0.014, 'ball ' + balls / n);
+  // Even with a full pile it stays rare (it has a chance of its own).
+  const full = {};
+  for (const it of L.ITEMS) if (it.id !== 'ball') full[it.id] = it.max;
+  let got = 0, none = 0;
+  for (let i = 0; i < 20000; i++) { const it = L.roll({ rnd, have: full }); if (!it) none++; else if (it.id === 'ball') got++; }
+  assert.ok(got / 20000 < 0.02 && none > 19000, got + ' balls, ' + none + ' nothing');
+  for (let i = 0; i < 5000; i++) assert.notStrictEqual((L.roll({ rnd, have: { ball: 1 } }) || {}).id, 'ball');
+});

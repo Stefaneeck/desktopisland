@@ -657,7 +657,7 @@
     yield* hold('stand', 0.6);
   }
 
-  const sinceBedtime = () => { const h = CW.env.now.getHours() + CW.env.now.getMinutes() / 60; let d = h - CW.config.sleepFrom; if (d < 0) d += 24; return d; };
+  const sinceBedtime = () => { const h = CW.env.now.getHours() + CW.env.now.getMinutes() / 60; let d = h - CW.map.bedtime(CW.env.now, CW.config); if (d < 0) d += 24; return d; };
 
   A.sleep = function* (data, p) {
     const guy = G(), st = S();

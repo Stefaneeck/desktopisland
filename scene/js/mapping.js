@@ -105,13 +105,23 @@ CW.map = (function () {
     return a <= b ? h >= a && h < b : h >= a || h < b;
   }
 
+  // Tonight's bedtime in hours: cfg.sleepFrom, or for a window [from, to] a time in it (5-minute steps) that
+  // differs per night. Decided by the evening's date, so it holds after midnight and every restart agrees.
+  function bedtime(date, cfg) {
+    const f = cfg.sleepFrom;
+    if (!Array.isArray(f)) return f;
+    const e = new Date(date.getTime() - 12 * 3600000);
+    const day = e.getFullYear() * 400 + e.getMonth() * 32 + e.getDate();
+    return f[0] + Math.round(hash01(day * 8 + 5) * (f[1] - f[0]) * 12) / 12;
+  }
+
   // wakeH: when he would like to get up (45 min before sunrise). On dark mornings he sleeps in, up to
   // 1.5 h past his usual time. With day and night off (cfg.dayNight false) it is always day: no sleep, no evening.
   function dayPart(date, sunAlt, cfg, wakeH) {
     const h = date.getHours() + date.getMinutes() / 60;
     const night = cfg.dayNight !== false;
     const to = Number.isFinite(wakeH) ? Math.min(cfg.sleepTo + 1.5, Math.max(cfg.sleepTo, wakeH)) : cfg.sleepTo;
-    if (night && inRange(h, cfg.sleepFrom, to)) return 'sleep';
+    if (night && inRange(h, bedtime(date, cfg), to)) return 'sleep';
     if (inRange(h, cfg.morning[0], cfg.morning[1])) return 'morning';
     if (inRange(h, cfg.lunch[0], cfg.lunch[1])) return 'lunch';
     if (inRange(h, cfg.dinner[0], cfg.dinner[1])) return 'dinner';
@@ -136,5 +146,5 @@ CW.map = (function () {
     };
   }
 
-  return { clamp, islandRadius, beardStage, junkCount, weather, shower, rainAt, skyPos, sun, moon, moonPhase, tide, dayPart, daySun, season, inRange };
+  return { clamp, islandRadius, beardStage, junkCount, weather, shower, rainAt, skyPos, sun, moon, moonPhase, tide, bedtime, dayPart, daySun, season, inRange };
 })();

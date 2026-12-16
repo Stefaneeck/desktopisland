@@ -97,3 +97,18 @@ test('saved pets are cleaned up on load', () => {
   assert.strictEqual(st.quietUntil, 5);
   assert.strictEqual(L.normalize({ fish: { trust: 1, home: true } }).fish.home, false, 'no home before it is a friend');
 });
+
+test('two pets at most: with two friends the third kind stays away; an older save with three loses the newest', () => {
+  const st = L.normalize(null);
+  st.nextAt = { bird: 100, turtle: 100, fish: 100 };
+  st.bird.trust = L.KINDS.bird.need; st.bird.home = true;
+  st.turtle.trust = L.KINDS.turtle.need;
+  assert.strictEqual(L.due(st, 600, day), 'turtle', 'a friend without a home still visits');
+  st.turtle.home = true;
+  assert.strictEqual(L.due(st, 600, day), null, 'the fish stays away');
+  const old = L.normalize({ bird: { trust: 9, home: true, visits: 20 }, turtle: { trust: 9, home: true, visits: 12 }, fish: { trust: 9, home: true, visits: 7 } });
+  assert.deepStrictEqual([...L.trim(old)], ['fish']);
+  assert.deepStrictEqual([...L.petKinds(old)].sort(), ['bird', 'turtle']);
+  assert.strictEqual(old.fish.trust, 0);
+  assert.strictEqual(L.trim(old).length, 0);
+});

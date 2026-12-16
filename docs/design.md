@@ -13,8 +13,8 @@ Sierra's Johnny Castaway.
 ## Goals
 | PC signal | What the island does |
 |---|---|
-| Clock + date | Real day/night: sky, sun, moon (real phase), stars, tide. He sleeps at night, cooks around dinner. Seasonal touches (December: Santa hat + lights on the palm; New Year's Eve: fireworks at midnight). |
-| Free space on C: | Island size. 10%+ free = room for everything (growing a little up to 50%); below 10% the sea creeps in (garden and raft spot first), under 3% a speck; clean up → beach grows back. |
+| Clock + date | Real day/night: sky, sun, moon (real phase), stars, tide. He sleeps at night (bedtime 21:00–23:00, different each night), cooks around dinner. Seasonal touches (December: Santa hat + lights on the palm; New Year's Eve: fireworks at midnight). |
+| Free space on C: | Island size. 10%+ free = room for everything (growing a little up to 50%); below 10% the sea creeps in (garden and raft spot first), under 3% a speck; clean up → beach grows back. Switched off 2026-12-16 (`config.js` `islandFromDisk: false`): the island is always full size for now. |
 | Recycle Bin | Junk washes ashore (more items → more junk). Emptied → he burns it in a bonfire. |
 | CPU load | Weather. Idle = calm; busy = wind and waves; maxed out = storm with rain and lightning. |
 | Days since last restart | Beard length. Restart → clean-shaven. |

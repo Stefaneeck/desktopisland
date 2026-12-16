@@ -9,8 +9,9 @@ CW.config = {
   // Day and night follow the sun. false = always daytime (the tray menu's "Day and night" sets this too).
   dayNight: true,
 
-  // His day, in local hours (sleep wraps past midnight).
-  sleepFrom: 23.0,
+  // His day, in local hours (sleep wraps past midnight). Bedtime is somewhere in sleepFrom, a different time
+  // each night (a single number = always that time).
+  sleepFrom: [21.0, 23.0],
   sleepTo: 6.5,
   morning: [6.5, 9.0],
   lunch: [12.0, 13.0],
@@ -20,4 +21,5 @@ CW.config = {
   fps: 15,            // pixel art does not need more; keeps the laptop cool
   artHeight: 288,     // virtual pixels from top to bottom of the screen
   islandX: 0.62,      // island centre as a fraction of screen width (icons live on the left)
+  islandFromDisk: false, // true: island size follows free space on C: (off for now: always the full island)
 };

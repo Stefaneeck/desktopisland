@@ -133,6 +133,8 @@ CW.sea = (function () {
         g.blend(fx - dir * 3, fy, [230, 240, 250], 0.4 * sea.fin.on);
       }
     }
+    // The shark that hangs around for a day (water.js).
+    if (CW.shark) CW.shark.draw(env);
     // Jumping fish.
     if (sea.fishJump) {
       const f = sea.fishJump, u = f.t / 1.2;

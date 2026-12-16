@@ -83,6 +83,22 @@ test('day parts', () => {
   assert.strictEqual(map.dayPart(d(20, 30), -30, config), 'evening');
 });
 
+test('bedtime is somewhere between 21:00 and 23:00, different per night, the same all night', () => {
+  const seen = new Set();
+  for (let day = 1; day <= 60; day++) {
+    const eve = new Date(2026, 9, day, 20, 0), late = new Date(2026, 9, day + 1, 2, 0);
+    const b = map.bedtime(eve, config);
+    assert.ok(b >= 21 && b <= 23, 'bedtime ' + b);
+    assert.strictEqual(map.bedtime(late, config), b, 'after midnight it is still that night');
+    assert.strictEqual(map.dayPart(new Date(2026, 9, day, 20, 55), -30, config), 'evening');
+    const h = Math.floor(b), m = Math.round((b - h) * 60);
+    assert.strictEqual(map.dayPart(new Date(2026, 9, day, h, m + 1), -30, config), 'sleep');
+    seen.add(b);
+  }
+  assert.ok(seen.size > 15, 'it varies: ' + seen.size);
+  assert.strictEqual(map.bedtime(new Date(), Object.assign({}, config, { sleepFrom: 22.5 })), 22.5, 'a fixed time still works');
+});
+
 test('seasonal touches', () => {
   assert.ok(map.season(new Date(2026, 11, 13, 10, 0)).santa);
   assert.ok(!map.season(new Date(2026, 11, 13, 10, 0)).fireworks);

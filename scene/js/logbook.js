@@ -98,6 +98,7 @@
       case 'ship': return icon('ship', W, H, S);
       case 'weather': return icon(d.rain ? 'rain' : 'cloud', W, H, S);
       case 'build': return icon('hammer', W, H, S);
+      case 'shark': return icon('fin', W, H, S);
       case 'raft': return icon('raft', W, H, S);
       default: return '';
     }
@@ -131,7 +132,7 @@
 
   function header(m) {
     const caught = Object.values(m.fishLog).reduce((a, e) => a + ((e && e.n) | 0), 0);
-    const kinds = FL.SPECIES.filter((s) => s.id !== 'serpent' && s.id !== 'boot');
+    const kinds = FL.SPECIES.filter((s) => s.id !== 'serpent' && s.tier !== 'junk');
     const known = kinds.filter((s) => m.fishLog[s.id] && m.fishLog[s.id].n > 0).length;
     const treasures = TL.ITEMS.filter((it) => m.finds.have[it.id]).length;
     const friends = Object.keys(PL.KINDS).filter((k) => m.pets[k].trust >= PL.KINDS[k].need).length;
@@ -167,7 +168,7 @@
         if (s.id === 'serpent') return `<tr><td class="pic">${fishPic(s.id, 26, 10, 3)}</td><td>Sea serpent</td><td colspan="2">It got away. Of course it did.</td><td class="tier legendary">legendary</td></tr>`;
         return `<tr class="unknown"><td class="pic">${fishPic(s.id, 26, 10, 3, true)}</td><td>???</td><td colspan="2">not caught yet</td><td class="tier">${esc(TIER[s.tier])}</td></tr>`;
       }
-      const best = s.id === 'boot' ? '' : 'biggest ' + JL.kg(r.best);
+      const best = s.tier === 'junk' ? '' : 'biggest ' + JL.kg(r.best);
       return `<tr><td class="pic">${fishPic(s.id, 26, 10, 3)}</td><td>${esc(nice(s.name))}</td><td>${r.n} caught</td><td>${best}</td><td class="tier ${s.tier}">${esc(TIER[s.tier])}</td></tr>`;
     }).join('');
     const list = notable.slice(0, 40).map((e) => `<li><span class="time">${esc(dayShort(m, e.t))}</span><span class="ico">${entryPic(e)}</span><span class="txt">${esc(e.x)}</span></li>`).join('');

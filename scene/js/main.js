@@ -83,6 +83,7 @@ CW.main = (function () {
     CW.pets.update(dt, env);
     CW.sky.update(dt, env);
     CW.sea.update(dt, env);
+    if (CW.shark) CW.shark.update(dt, env);
     CW.island.update(dt, env);
     CW.brain.update(dt, env);
     CW.guy.update(dt, env);

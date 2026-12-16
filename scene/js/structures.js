@@ -27,6 +27,11 @@ CW.structures = (function () {
   const log = (t) => { if (CW.stats.host) window.chrome.webview.postMessage({ type: 'log', text: t }); };
   const dayKey = () => ((CW.env && CW.env.now) || new Date()).toDateString();
   const validFish = (f) => f && CW.fishLogic.byId[f.id];
+  const nowMs = () => ((CW.env && CW.env.now) || new Date()).getTime();
+  // A trophy hangs for a day at most: he takes it down at night (if it has hung a few hours), or after 24 hours.
+  // Older saves kept them for good; those go.
+  const TROPHY_MAX = 24 * 3600e3, TROPHY_NIGHT = 3 * 3600e3;
+  const freshTrophy = (f) => validFish(f) && Number.isFinite(f.at) && nowMs() - f.at < TROPHY_MAX;
 
   // ---- state & persistence ------------------------------------------------------------------
   S.init = function () {
@@ -34,7 +39,7 @@ CW.structures = (function () {
     S.st = PL.normalize(sv.proj, dayKey());
     S.st.shells = Math.max(0, +sv.proj?.shells || 0);
     S.basket = Array.isArray(sv.basket) ? sv.basket.filter(validFish).slice(0, 4) : [];
-    S.trophies = Array.isArray(sv.trophies) ? sv.trophies.filter(validFish).slice(0, 3) : [];
+    S.trophies = Array.isArray(sv.trophies) ? sv.trophies.filter(freshTrophy).slice(0, 3) : [];
     S.fishLog = sv.fishLog && typeof sv.fishLog === 'object' ? sv.fishLog : {};
     S.doodles = Array.isArray(sv.doodles) ? sv.doodles.filter((d) => d && Date.now() - d.t < 4 * 3600e3) : [];
     S.pantry = {};
@@ -56,6 +61,7 @@ CW.structures = (function () {
     S.salvage = SL.normalize(sv.salvage);
     if (S.salvage.held) { SL.add(S.salvage.have, S.salvage.held); S.salvage.held = null; }
     S.pets = PT.normalize(sv.pets);
+    S.shark = CW.sharkLogic ? CW.sharkLogic.normalize(sv.shark) : null;
     // Previews: ?salvage=wood:3,plank:2,barrel,tire,net  ?pets=bird:home,turtle:3,fish:friend
     if (q.has('salvage')) {
       S.preview = true;
@@ -76,6 +82,13 @@ CW.structures = (function () {
     if (q.has('proj')) { S.preview = true; applyParam(q.get('proj')); }
     // His logbook (journal.js); day numbers start where his tally board says.
     S.journal = CW.journalLogic.normalize(S.preview ? null : sv.journal, (CW.env && CW.env.now) || new Date(), S.st.marks);
+    // At most two pets at once; with more (an older save) the newest moves on, with a line in his logbook.
+    for (const k of PT.trim(S.pets)) {
+      const name = PT.KINDS[k].pet.charAt(0) + PT.KINDS[k].pet.slice(1).toLowerCase();
+      const went = k === 'bird' ? 'flew off over the sea' : 'swam off out to sea';
+      CW.journalLogic.add(S.journal, { t: ((CW.env && CW.env.now) || new Date()).getTime(), k: 'pet', x: `${name} ${went}. Found friends of its own, I think. Good luck, ${name}.`, d: { kind: k, ev: 'left' } });
+      log('pet moved on: ' + k);
+    }
     if (q.has('pantry')) { S.preview = true; for (const part of q.get('pantry').split(',')) { const [k, v] = part.split(':'); if (k in S.pantry) S.pantry[k] = Math.min(K.MAX, parseInt(v, 10) || 0); } }
   };
 
@@ -109,7 +122,7 @@ CW.structures = (function () {
       else if (k === 'marks') s.marks = n;
       else if (k === 'tries') s.raftTries = n;
       else if (k === 'budget') s.budget = Math.min(PL.COST * PL.MAX_OWED, n);
-      else if (k === 'trophy') S.trophies = (v || '').split('.').filter((id) => F.byId[id]).slice(0, 3).map((id) => F.roll({ force: id }));
+      else if (k === 'trophy') S.trophies = (v || '').split('.').filter((id) => F.byId[id]).slice(0, 3).map((id) => ({ ...F.roll({ force: id }), at: nowMs() }));
       else if (k === 'doodle') S.doodles = (v || '').split('.').map((kind, i) => ({ dx: -48 + i * 26, kind, t: Date.now() }));
     }
     // Which project is under way, given the stages.
@@ -125,7 +138,7 @@ CW.structures = (function () {
   S.save = function () {
     if (S.preview || !S.st) return;
     const sv = CW.world.saved;
-    sv.finds = S.finds; sv.salvage = S.salvage; sv.pets = S.pets; sv.journal = S.journal;
+    sv.finds = S.finds; sv.salvage = S.salvage; sv.pets = S.pets; sv.shark = S.shark; sv.journal = S.journal;
     sv.proj = S.st; sv.basket = S.basket; sv.trophies = S.trophies; sv.fishLog = S.fishLog; sv.pantry = S.pantry; sv.ate = S.ate;
     sv.doodles = S.doodles.filter((d) => Date.now() - d.t < 4 * 3600e3);
     CW.world.persist();
@@ -184,7 +197,7 @@ CW.structures = (function () {
   };
   S.addFish = (f) => { if (S.basket.length < 4) { S.basket.push({ id: f.id, name: f.name, tier: f.tier, len: f.len, kg: f.kg }); S.save(); return true; } return false; };
   S.takeFish = () => { const f = S.basket.shift() || null; S.save(); return f; };
-  S.addTrophy = (f) => { if (S.trophies.length < 3) { S.trophies.push({ id: f.id, name: f.name, tier: f.tier, len: f.len, kg: f.kg }); S.save(); } };
+  S.addTrophy = (f) => { if (S.trophies.length < 3) { S.trophies.push({ id: f.id, name: f.name, tier: f.tier, len: f.len, kg: f.kg, at: nowMs() }); S.save(); } };
   S.addDoodle = (dx, kind) => { S.doodles = S.doodles.filter((d) => Math.abs(d.dx - dx) > 14).concat([{ dx, kind, t: Date.now() }]).slice(-4); S.save(); };
   S.storeX = () => (S.st.st.hut >= 5 && !S.sites.hut.flooded ? S.sites.hut.x1 + 14 : basketX());
   function basketX() { const w = CW.world; return Math.round(w.fire.x + (w.cx > w.fire.x ? 10 : -10)); }
@@ -231,6 +244,11 @@ CW.structures = (function () {
     h.eave = h.floor - 22; h.ridge = h.eave - 12; h.deck = h.ridge - 6;
     h.winX = h.x1 - 5; h.winY = h.eave + 7;
     S.doorOpen = Math.max(0, S.doorOpen - dt);
+    if (S.trophies.length) {
+      const asleep = CW.env && CW.env.dayPart === 'sleep', t = nowMs();
+      const keep = S.trophies.filter((f) => { const age = t - f.at; return age < TROPHY_MAX && !(asleep && age > TROPHY_NIGHT); });
+      if (keep.length < S.trophies.length) { S.trophies = keep; S.save(); }
+    }
     // Rain fills a coconut shell: one portion of fresh water per two minutes of storm or a good shower.
     const env = CW.env;
     if (S.st && (env.storm > 0.4 || env.rain > 0.4) && (S.pantry.water | 0) < CW.foodLogic.MAX) {

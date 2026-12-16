@@ -121,8 +121,8 @@ CW.brain = (function () {
   };
 
   // ---- fishing ------------------------------------------------------------------------------
-  const TROPHY = new Set(['tuna', 'swordfish', 'moonfish']);
-  const edible = (c) => !['boot', 'puffer', 'golden', 'serpent'].includes(c.id);
+  const TROPHY = new Set(['tuna', 'swordfish', 'moonfish', 'barracuda', 'mahi', 'grouper']);
+  const edible = (c) => !['boot', 'can', 'puffer', 'lionfish', 'clown', 'reefshark', 'golden', 'serpent'].includes(c.id);
 
   function* release() {
     const guy = G(), w = W();
@@ -180,6 +180,43 @@ CW.brain = (function () {
       say('BLEH', 1.4);
       yield* hold('stand', 1.4, null, { head: 20, a1s: 60 });
     }
+    if (c.id === 'can') {
+      say(pick(['A CAN?', 'RECYCLING']), 1.5);
+      yield* hold('carry', 1.2);
+      w.beach.push({ kind: 'can', x: guy.x - guy.face * 6, t: 0, life: 400 });
+      guy.prop = 'rod'; guy.catch = null;
+      return null;
+    }
+    if (c.id === 'lionfish') {
+      say('LIONFISH', 1.4);
+      yield* hold('stand', 1.2, null, { a1s: 90, a1e: 10 });
+      say('OUCH!', 1.2);
+      yield* hold('stand', 1.2, (t) => { guy.target.a1e = 30 + Math.sin(t * 22) * 30; }, { lean: -10, head: 12 });
+      say('SPIKY ONE', 1.4);
+      yield* release();
+      return null;
+    }
+    if (c.id === 'clown') {
+      say('CLOWNFISH', 1.5);
+      yield* hold('stand', 1.5, null, { a1s: 90, a1e: 30, head: 12 });
+      say(pick(['TOO CUTE', 'GO HOME, LITTLE ONE', 'AWW']), 1.6);
+      yield* release();
+      return null;
+    }
+    if (c.id === 'reefshark') {
+      say('SHARK!', 1.4);
+      yield* hold('stand', 1.4, null, { lean: -16, a1s: 120, a2s: 120, head: -8 });
+      say(F.kgText(c.kg), 1.2);
+      yield* hold('carry', 1.2);
+      say(pick(['OFF YOU GO', 'NO HARD FEELINGS', 'BYE!']), 1.5);
+      yield* release();
+      if (CW.shark) CW.shark.mishap('reefshark');
+      return null;
+    }
+    if (c.id === 'eel') {
+      say('SLIPPERY', 1.4);
+      yield* hold('stand', 1.6, (t) => { guy.target.a1s = 90 + Math.sin(t * 16) * 25; guy.target.lean = Math.sin(t * 9) * 6; });
+    }
     // Show it off: the name, then the size.
     const big = c.len >= 9;
     say(c.name, 1.8);
@@ -188,7 +225,8 @@ CW.brain = (function () {
     yield* hold('stand', 1.6, null, { a1s: 90, a1e: 10 });
     if (rec.first && c.tier !== 'common') { say('NEW!', 1.5); yield* hop(1.5); }
     else if (rec.best) { say('RECORD!', 1.6); yield* hop(1.6); }
-    if (rec.first && TROPHY.has(c.id) && st.trophies.length < 3) return { fish: c, trophy: true };
+    // A first catch or a new record of a big one goes up on the palm (for a day).
+    if ((rec.first || rec.best) && TROPHY.has(c.id) && st.trophies.length < 3) return { fish: c, trophy: true };
     if (mustCatch) return { fish: c };
     if (st.basket.length + B.pile.length >= 4) { out.how = 'full'; say(pick(['TOO MANY', 'GO ON']), 1.4); yield* release(); return null; }
     if (c.len <= 3 && Math.random() < 0.5) { out.how = 'small'; say('TOO SMALL', 1.4); yield* release(); return null; }
@@ -260,6 +298,25 @@ CW.brain = (function () {
       if (t > sp2) { sp2 = t + 0.5; FX().splash(guy.bobber.x, Math.round(w.wl) + 2, sp.fight ? 3 : 1); }
     });
     guy.jitter = 0;
+    // Now and then it gets away (a big fighter more often); with the shark about, it may take it off the line.
+    const shark = CW.shark && CW.shark.visible() && Math.random() < 0.3;
+    if (!(mustCatch && last) && !CW.stats.fish && (shark || Math.random() < (sp.fight ? 0.06 : 0.02))) {
+      const bx2 = guy.bobber.x;
+      if (shark) {
+        CW.shark.snatch(bx2);
+        yield* wait(1.6, (t) => { guy.rodA = 55 + Math.sin(t * 20) * 12; guy.setPose('fish', { lean: -14 }); if (Math.random() < 0.2) FX().splash(bx2, Math.round(w.wl) + 2, 4); });
+        for (let i = 0; i < 4; i++) FX().splash(bx2, Math.round(w.wl) + 1, 5);
+        CW.shark.fin.target = null;
+      }
+      guy.bobber = null; guy.rodA = 75;
+      say(shark ? 'HEY! THAT WAS MINE' : pick(['SNAP!', 'IT GOT AWAY!', 'NOOO']), 1.6);
+      yield* hold('slump', 2.2, null, { head: 10 });
+      log(shark ? `the shark took a ${c.id}` : `a ${c.id} got away`);
+      if (shark) JW('fish', 'The shark took a fish right off my line. The cheek of it.', { id: 'reefshark', how: 'lost' });
+      else if (c.len >= 9) JW('fish', `A big one got away. ${pick(['It was THIS big.', 'Snapped the line clean off.', 'I saw it jump.'])}`, { id: c.id, how: 'lost' });
+      if (CW.shark && !shark) CW.shark.mishap('lost');
+      return null;
+    }
     yield* wait(1.2, (t) => {
       guy.bobber.x += (guy.x + guy.face * 9 - guy.bobber.x) * Math.min(1, t * 0.2);
       guy.bobber.y += (w.groundY(guy.x) - 14 - guy.bobber.y) * Math.min(1, t * 0.2);
@@ -718,6 +775,14 @@ CW.brain = (function () {
     yield* A.wave();
   };
 
+  // Now and then a nap in the afternoon, even with you at the PC: not every day, and only one.
+  A.daynap = function* () {
+    const end = nowS() + rnd(8, 20) * 60;
+    say(pick(['YAAAWN', 'FORTY WINKS', 'SO SLEEPY']), 1.6);
+    yield* hold('stand', 1.6, null, { a1s: 150, a1e: 150, head: -12 });
+    yield* sleepHere(() => nowS() < end, true);
+  };
+
   A.wave = function* () {
     const guy = G();
     say(pick(['HI!', 'HEY!', 'HELLO']), 2.4);
@@ -1162,6 +1227,7 @@ CW.brain = (function () {
       yield* RAFT_END[RAFT_END[outcome] ? outcome : 'sink'](live, dir);
       PL.launchRaft(st.st); st.save();
       JW('raft', CW.journalLogic.raftLine(outcome), { outcome, tries });
+      if (outcome === 'shark' && CW.shark) CW.shark.mishap('raft');
     } finally {
       st.raftLive = null; CW.sea.fin.at = null;
       guy.free = false; guy.swim = false; guy.bed = null; guy.prop = null;
@@ -1329,6 +1395,19 @@ CW.brain = (function () {
   // Calm-time choices: {name, prio, weight(env) -> number (0 = not now), recover minutes}.
   const CALM = [];
   B.addCalm = (name, prio, weight, recover) => CALM.push({ name, prio, weight, recover });
+  // Seconds since he last did it (Infinity if never): a hard minimum gap for things that should stay rare.
+  B.since = (name) => (B.lastDone[name] == null ? Infinity : nowS() - B.lastDone[name]);
+  // For the rare ones: true only on some days (chance), during one hour of its own between fromH and toH.
+  // Decided by the date and the name, so restarts agree, and the scheduler can't make it a habit.
+  const h01 = (n) => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16; return (n >>> 0) / 4294967296; };
+  B.today = function (name, chance, fromH, toH) {
+    const d = CW.env.now;
+    let k = 2166136261;
+    for (const ch of name + d.toDateString()) k = Math.imul(k ^ ch.charCodeAt(0), 16777619);
+    if (h01(k) >= chance) return false;
+    const start = fromH + h01(k + 1) * Math.max(0, toH - fromH - 1), h = d.getHours() + d.getMinutes() / 60;
+    return h >= start && h < start + 1;
+  };
   const calm = B.addCalm;
   const morningFree = (e) => e.dayPart === 'morning' && B.morning !== dayKey() && e.storm < 0.3;
   const curSite = () => S().site(PL.current(S().st));
@@ -1337,7 +1416,7 @@ CW.brain = (function () {
   calm('jacks', 3, (e) => (morningFree(e) ? 1 : 0), 600);
   calm('tally', 3, (e) => (daytime(e) && e.dark < 0.4 && e.storm < 0.5 && S().st.markDay !== dayKey() ? 1 : 0), 600);
   calm('build', 2, (e) => (PL.canBuild(S().st) && !curSite().flooded && daytime(e) && e.dark < 0.4 && e.storm < 0.3 ? (e.dayPart === 'morning' ? 14 : 9) : 0), 20);
-  calm('launch', 2, (e) => (S().raftReady() && !S().sites.raft.flooded && daytime(e) && e.dark < 0.2 && e.storm < 0.1 && e.wind < 0.5 ? 10 : 0), 60);
+  calm('launch', 2, (e) => (S().raftReady() && !S().sites.raft.flooded && !(CW.shark && CW.shark.active()) && daytime(e) && e.dark < 0.2 && e.storm < 0.1 && e.wind < 0.5 ? 10 : 0), 60);
   calm('tinker', 2, (e) => (!PL.canBuild(S().st) && !curSite().flooded && e.dark < 0.4 && e.storm < 0.3 ? 0.5 : 0), 180);
   calm('mourn', 2, (e) => (flooded() && e.storm < 0.5 && e.dark < 0.6 ? 0.8 : 0), 360);
   calm('harvest', 2, (e) => (S().st.st.garden >= 5 && PL.done(S().st, 'garden') && !S().sites.garden.flooded && e.dark < 0.4 ? 6 : 0), 60);
@@ -1351,6 +1430,7 @@ CW.brain = (function () {
   calm('ship', 2, (e) => (e.storm < 0.3 && e.dark < 0.5 ? 0.8 : 0), 480);
   calm('coconut', 2, (e) => (W().coconuts > 0 && e.dark < 0.6 ? 1 : 0), 240);
   calm('sunbathe', 2, (e) => (e.sun.alt > 12 && part(e) === 'day' && e.storm < 0.1 ? 1.5 : 0), 180);
+  calm('daynap', 2, (e) => (B.today('daynap', 0.3, 13, 17) && B.since('daynap') > 12 * 3600 && part(e) === 'day' && e.storm < 0.3 && !(e.rain > 0.2) ? 1 : 0), 600);
   calm('wander', 2, () => 1.2, 8);
 
   const isCalm = (name) => CALM.some((c) => c.name === name);
