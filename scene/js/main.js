@@ -84,6 +84,7 @@ CW.main = (function () {
     CW.sky.update(dt, env);
     CW.sea.update(dt, env);
     if (CW.shark) CW.shark.update(dt, env);
+    if (CW.flyby) CW.flyby.update(dt, env);
     CW.island.update(dt, env);
     CW.brain.update(dt, env);
     CW.guy.update(dt, env);
@@ -94,6 +95,7 @@ CW.main = (function () {
   function render() {
     CW.sky.draw(env);
     CW.sea.draw(env);
+    if (CW.flyby) CW.flyby.drawOver(env);
     CW.island.drawBack(env);
     CW.finds.draw(env);
     CW.pets.drawBack(env);

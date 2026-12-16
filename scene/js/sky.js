@@ -188,7 +188,10 @@ CW.sky = (function () {
     // A rainbow opposite the sun, for a few minutes after a shower, when the sun is out and not too high.
     const ra = env.rainAfter;
     if (ra != null && ra < 12 && env.sun.alt > 2 && env.sun.alt < 40 && env.storm < 0.2) drawRainbow(env, Math.min(1, ra / 1.5) * (1 - ra / 12));
+    // Jets fly behind the clouds, everything else in front (flyby.js).
+    if (CW.flyby) CW.flyby.drawHigh(env);
     drawClouds(env, false);
+    if (CW.flyby) CW.flyby.drawLow(env);
   };
 
   const BOW = [[226, 64, 60], [244, 150, 56], [246, 226, 90], [96, 196, 96], [80, 136, 228], [132, 86, 200]];

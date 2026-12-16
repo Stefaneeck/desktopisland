@@ -111,6 +111,10 @@ Once a pet has a home it stops visiting. Instead he plays with it now and then. 
 
 Now and then a few dark fish shadows glide past the island just under the surface, or a small school of silver fish swirls through open water. One group at a time, every few minutes, in daylight and calm weather.
 
+### Things in the sky
+
+Once every few hours of daylight (about one or two a day in winter, two or three in summer) something crosses the sky: mostly a jet high up that leaves a white contrail, sometimes a small plane towing a banner ("EAT MORE FISH", "MARRY ME SUE", ...), geese in a V (mostly spring and autumn), a helicopter that stops over the sea for a moment, a hot-air balloon drifting with the wind, or an airship. Very rarely, something that isn't from around here. If he's just pottering about he stops to look: he points, waves and jumps, reads the banner out loud and answers it, honks back at the geese, or runs under the helicopter shouting. If he's busy, he looks when he's done (or just shouts "A PLANE!"). The logbook gets a line for the special ones.
+
 ### Swimming and the shark
 
 On about half the days, in calm dry weather, he goes for a swim: never far from the beach. He swims a few lengths, floats on his back with his hands behind his head, dives under and comes up with a "PFFAH!", or waves at the island, then shakes himself dry.
@@ -182,6 +186,7 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `visit=turtle` | this visitor comes by right away |
   | `sealife=shadows` | fish under the water right away (`shadows` or `school`) |
   | `stalker` | the shark is around for the day and shows its fin a few seconds in |
+  | `fly=banner` | something flies over a few seconds in (`jet`, `banner`, `heli`, `balloon`, `blimp`, `geese`, `ufo`; `fly` alone picks one) |
   | `swim=float.dive` | what he does on a swim (`act=swim`): `float`, `dive`, `lap`, `wave` |
   | `disk=0.2&islanddisk` | island size by free disk space (here 20%), as with `islandFromDisk` on |
   | `daynight=0` | day and night off: always daytime |

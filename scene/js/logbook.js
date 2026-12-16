@@ -57,6 +57,10 @@
     hammer: [['ggg', 'ggg', '.b.', '.b.', '.b.'], { g: [120, 124, 130], b: [140, 96, 56] }],
     raft: [['..w..', '..ww.', '..b..', 'bbbbb'], { w: [240, 236, 220], b: [140, 96, 56] }],
     heart: [['r.r', 'rrr', '.r.'], { r: [200, 60, 60] }],
+    plane: [['w.....', 'ww..w.', 'wwwwww', '...ww.'], { w: [150, 170, 196] }],
+    balloon: [['.ryr.', 'ryryr', 'ryryr', '.ryr.', '..b..'], { r: [214, 64, 56], y: [246, 206, 72], b: [140, 96, 56] }],
+    geese: [['k...k...', '.k.k.k.k', '..k...k.'], { k: [70, 70, 80] }],
+    ufo: [['..ccc..', '.mmmmm.', 'mymymym'], { c: [150, 210, 225], m: [140, 146, 158], y: [250, 220, 90] }],
   };
   const PETPIC = {
     bird: [['.rr.', 'rkry', '.gg.', '.ggb', '..g.'], { r: [214, 48, 40], g: [52, 170, 72], b: [40, 110, 210], y: [246, 206, 60], k: [24, 24, 24] }],
@@ -99,6 +103,7 @@
       case 'weather': return icon(d.rain ? 'rain' : 'cloud', W, H, S);
       case 'build': return icon('hammer', W, H, S);
       case 'shark': return icon('fin', W, H, S);
+      case 'sky': return icon(d.id === 'balloon' ? 'balloon' : d.id === 'geese' ? 'geese' : d.id === 'ufo' ? 'ufo' : 'plane', W, H, S);
       case 'raft': return icon('raft', W, H, S);
       default: return '';
     }
@@ -287,6 +292,10 @@
     add(at(1, 12, 20), 'pet', JL.petLine('turtle', 'flee', 'TURTLE', 'MOSS'), { kind: 'turtle', ev: 'flee' });
     add(at(1, 14, 0), 'bottle', 'Wrote a letter ("Dear whoever finds this..."), put it in a bottle and threw it into the sea.', { out: true });
     add(at(1, 15, 40), 'ship', 'Saw a ship today. They did not see me.');
+    add(at(1, 15, 55), 'sky', 'A little plane flew past towing a banner: "MARRY ME SUE". I shouted "SAY YES SUE!" but it was already gone.', { id: 'banner' });
+    add(at(2, 11, 30), 'sky', 'A hot-air balloon drifted over the island. I waved until it was a dot.', { id: 'balloon' });
+    add(at(3, 9, 20), 'sky', 'Geese flew over in a V, honking. Even they have somewhere to be.', { id: 'geese' });
+    add(at(0, 14, 30), 'sky', 'Something flew over today. No wings, no sound, lights all round. It stopped over the water right by the island and shone a light into the sea. Then it shot straight up and was gone. I know what I saw.', { id: 'ufo' });
     add(at(1, 16, 20), 'weather', 'A rain shower! Stood under the palm with a big leaf on my head. Then a rainbow!', { rain: true, bow: true });
     add(at(1, 17, 30), 'fish', JL.dayCatchLine({ n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 }), { id: 'day', n: { sardine: 12, mackerel: 5, bream: 2, boot: 1 }, kg: 7.9, kept: 2 });
     add(at(1, 19, 45), 'thought', 'I made a friend today. A real one. Pip needs a home. I should build one.');

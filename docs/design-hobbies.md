@@ -109,6 +109,12 @@ Added 2026-12-16 ("he can go swim as well, but not too far from the island and n
 - `daynap` (prio 2): 30% of days, a one-hour window between 13:00 and 17:00, dry and calm, 8–20 minutes asleep in the sand (dreams as in a nap).
 - Pets: at most 2 (`pets.js` `MAX_PETS`). With two pets the other kinds stop visiting. A save with more keeps the two with the most visits, and the others leave with a logbook line.
 
+## Things in the sky
+Added 2026-12-16 ("airplanes or other things in the sky during the day (not too often). rare").
+- `flyby.js`: `CW.flyLogic` (Node-tested) counts down minutes of daylight only (dark < 0.25, no storm, no real rain, not his bedtime): the first one 30–150 minutes in, then 200–480 minutes apart, so about 1.5 a day in December and 2–3 in summer. Saved as `fly` (`left`, `seen` per kind, last banner) in the world save.
+- Kinds (weights): jet 40 (high, behind the clouds, a contrail that spreads and fades over 2.5 minutes), banner plane 13 (ten texts, never the same twice in a row, each with his answer), geese 14 (×2.2 in Mar, Apr, Sep–Nov, ×0.4 in Jun, Jul, Dec, Jan), helicopter 10 (stops over the island for 4–7 s), balloon 8 (drifts with the wind, 3–5 minutes across), airship 5, UFO 0.5 (about once in a hundred days: flies in, hovers over the sea next to the island, shines a light into the water, shoots off upwards).
+- His reaction `skywatch`: a pending event (prio 2.5) that interrupts only pottering about (wander, sunbathing, reading, ukulele, juggling, doodles, shells, sandcastle, gull, drinks, tinkering, keepsakes, seaweed); the UFO interrupts any prio-2 activity. Otherwise a prio-3 calm pick while it's still in sight, and 35% a shout from where he is. A line in the logbook once a day per kind; a plane only the first time and 30% after. The evening thought mentions a UFO, a helicopter, balloon or banner. `?fly=<kind>`.
+
 ## Less repetition
 - Never the same activity twice in a row, and the last three calm picks are skipped while there is anything else.
 - Freshness: each activity's chance drops to ~1% right after he does it and recovers over its recovery time (2–6 h for hobbies, 90 min for fishing). Last-done times are persisted, so a restart doesn't reset this.
@@ -119,4 +125,4 @@ Added 2026-12-16 ("he can go swim as well, but not too far from the island and n
 - Variants inside activities (what he draws in the sand, what he says, how many tries).
 
 ## Testing
-Pure logic in `projects.js` (`CW.projLogic`), `sched.js` (`CW.schedLogic`), `finds.js` (`CW.findLogic`), `salvage.js` (`CW.salvageLogic`), `pets.js` (`CW.petLogic`), `geo.js` (`CW.geo`) and `journal.js` (`CW.journalLogic`) has Node tests (95; `water.js` `CW.sharkLogic` too). Visuals are checked with headless screenshots: `?proj=hut:5,garden:2` sets stages, `act=<hobby>` forces an activity, and `salvage=`, `pets=`, `wash=`, `visit=`, `sealife=`, `night=`, `daynight=0`, `tz=`, `rain=`, `rainbow`, `dream=`, `stalker` and `swim=` set up the newer features. The logbook has `logbook.html?demo&tab=catches`.
+Pure logic in `projects.js` (`CW.projLogic`), `sched.js` (`CW.schedLogic`), `finds.js` (`CW.findLogic`), `salvage.js` (`CW.salvageLogic`), `pets.js` (`CW.petLogic`), `geo.js` (`CW.geo`) and `journal.js` (`CW.journalLogic`) has Node tests (100; `water.js` `CW.sharkLogic` and `flyby.js` `CW.flyLogic` too). Visuals are checked with headless screenshots: `?proj=hut:5,garden:2` sets stages, `act=<hobby>` forces an activity, and `salvage=`, `pets=`, `wash=`, `visit=`, `sealife=`, `night=`, `daynight=0`, `tz=`, `rain=`, `rainbow`, `dream=`, `stalker`, `swim=` and `fly=` set up the newer features. The logbook has `logbook.html?demo&tab=catches`.
