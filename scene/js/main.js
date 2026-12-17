@@ -91,6 +91,7 @@ CW.main = (function () {
     if (CW.talk) CW.talk.update(dt, env);
     if (CW.waves) CW.waves.update(dt, env);
     if (CW.holiday) CW.holiday.update(dt, env);
+    if (CW.mates) CW.mates.update(dt, env);
     CW.island.update(dt, env);
     CW.brain.update(dt, env);
     CW.guy.update(dt, env);
@@ -109,6 +110,7 @@ CW.main = (function () {
     CW.brain.drawWorld(env);
     CW.guy.draw(env);
     CW.brain.drawFront(env);
+    if (CW.mates) CW.mates.draw(env);
     CW.island.drawFront(env);
     CW.pets.drawFront(env);
     if (CW.waves) CW.waves.draw(env);
@@ -149,6 +151,8 @@ CW.main = (function () {
     if (hiddenAt && Date.now() - hiddenAt >= 120000) CW.structures.applyAway();
     hiddenAt = 0;
     running = true;
+    // Asleep when you look in? Then likely dreaming (nights.js).
+    if (booted && CW.nights && CW.nights.peek) CW.nights.peek();
     last = performance.now();
     requestAnimationFrame(frame);
   }
@@ -182,6 +186,7 @@ CW.main = (function () {
     update(0.05);
     render();
     booted = true;
+    whoChanged(false);
     log(describeSky());
     if (st.host) window.chrome.webview.postMessage({ type: 'place', text: cfg.dayNight === false ? 'always day' : env.place.place });
     if (!document.hidden && !st.paused) start();
@@ -208,7 +213,15 @@ CW.main = (function () {
     if (!running) render();
   }
 
-  return { boot, start, stop, setPaused: (p) => (p ? stop() : start()), step: update, draw: render, settingsChanged, describeSky, locate };
+  // Man or woman, and the name (tray menu): kept in the save too, so the logbook window knows.
+  function whoChanged(named) {
+    const w = CW.world;
+    if (w && w.saved) { w.saved.who = { gender: cfg.gender === 'female' ? 'female' : 'male', name: cfg.name || '' }; if (w.persist) w.persist(); }
+    if (named && booted && cfg.name && CW.fx && CW.brain && CW.brain.ready) CW.fx.say('CALL ME ' + cfg.name + '!', 2.5);
+    if (booted && !running) render();
+  }
+
+  return { boot, start, stop, setPaused: (p) => (p ? stop() : start()), step: update, draw: render, settingsChanged, whoChanged, describeSky, locate };
 })();
 
 window.addEventListener('DOMContentLoaded', () => {

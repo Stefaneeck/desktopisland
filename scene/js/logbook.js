@@ -119,6 +119,9 @@
     if (DEMO) return demo();
     try { const o = JSON.parse(safeGet('castaway') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }
+  // He or she, and the name (written into the save by the scene from the tray menu's "Castaway").
+  const pron = (m) => (m.sv.who && m.sv.who.gender === 'female' ? { He: 'She', he: 'she', his: 'her', hers: 'hers' } : { He: 'He', he: 'he', his: 'his', hers: 'his' });
+  const nameOf = (m) => String((m.sv.who && m.sv.who.name) || '').toLowerCase().replace(/(^|[ -])([a-z])/g, (x, a, b) => a + b.toUpperCase());
   function model(sv) {
     const now = new Date();
     const marks = sv.proj && sv.proj.marks;
@@ -147,7 +150,9 @@
     const treasures = TL.ITEMS.filter((it) => m.finds.have[it.id]).length;
     const friends = Object.keys(PL.KINDS).filter((k) => m.pets[k].trust >= PL.KINDS[k].need).length;
     const day = JL.dayNo(m.j, m.now);
-    return `<h1>Logbook</h1>
+    const nm = nameOf(m);
+    document.title = nm ? nm + "'s logbook" : "Castaway's logbook";
+    return `<h1>${nm ? esc(nm) + "'s logbook" : 'Logbook'}</h1>
       <div class="sub">Day ${day} on the island${DEMO ? ' (sample pages)' : ''}</div>
       <div class="stats">
         <span>${fishPic('mackerel', 12, 6, 3)} ${caught} fish caught, ${known} of ${kinds.length} kinds</span>
@@ -158,7 +163,7 @@
 
   function diary(m) {
     const days = JL.byDay(m.j);
-    if (!days.length) return '<p class="empty">Nothing written yet. He writes in it at the end of the day, by the fire.</p>';
+    if (!days.length) return `<p class="empty">Nothing written yet. ${pron(m).He} writes in it at the end of the day, by the fire.</p>`;
     return days.map((day) => {
       const items = day.entries.slice().sort((a, b) => a.t - b.t).map((e) => {
         const time = `<span class="time">${JL.hhmm(new Date(e.t))}</span>`;
@@ -182,7 +187,7 @@
       return `<tr><td class="pic">${fishPic(s.id, 26, 10, 3)}</td><td>${esc(nice(s.name))}</td><td>${r.n} caught</td><td>${best}</td><td class="tier ${s.tier}">${esc(TIER[s.tier])}</td></tr>`;
     }).join('');
     const list = notable.slice(0, 40).map((e) => `<li><span class="time">${esc(dayShort(m, e.t))}</span><span class="ico">${entryPic(e)}</span><span class="txt">${esc(e.x)}</span></li>`).join('');
-    return `<h2 class="first">Every kind he has caught</h2>
+    return `<h2 class="first">Every kind ${pron(m).he} has caught</h2>
       <table class="catches">${rows}</table>
       <h2>Catches worth writing down</h2>
       ${list ? `<ul class="entries dated">${list}</ul>` : '<p class="empty">Nothing special yet. Sardines, mostly.</p>'}`;
@@ -198,13 +203,13 @@
     }).join('');
     const pile = SL.ITEMS.map((it) => {
       const n = m.salvage.have[it.id] | 0;
-      const note = it.use === 'toy' ? (n ? 'his to play with' : 'not found yet') : `${n} of ${it.max}`;
+      const note = it.use === 'toy' ? (n ? pron(m).hers + ' to play with' : 'not found yet') : `${n} of ${it.max}`;
       return `<div class="card${n ? '' : ' unknown'}"><span class="pic">${salvPic(it.id, 4, !n)}</span><span>${esc(nice(it.name))}<br><span class="n">${esc(note)}</span></span></div>`;
     }).join('');
     const bottles = m.j.entries.filter((e) => e.k === 'bottle').reverse().slice(0, 20)
       .map((e) => `<li><span class="time">${esc(dayShort(m, e.t))}</span><span class="ico">${icon('bottle', 16, 8, 3)}</span><span class="txt">${esc(e.x)}</span></li>`).join('');
     const washed = m.j.entries.filter((e) => e.k === 'find' || e.k === 'salvage').length;
-    return `<h2 class="first">Treasures<small>in his chest</small></h2>
+    return `<h2 class="first">Treasures<small>in ${pron(m).his} chest</small></h2>
       <div class="cards">${cards}</div>
       <h2>The salvage pile<small>under the hammock, for building</small></h2>
       <div class="cards">${pile}</div>
@@ -228,7 +233,7 @@
       else if (st === 'friend') {
         const opts = PL.HOUSE[k].map((n) => Object.keys(n).map((x) => `${n[x]} ${nice(SL.byId[x].name)}`.toLowerCase()).join(', ')).filter(Boolean);
         const ready = PL.houseNeeds(k, m.salvage.have);
-        home = opts.length ? `Needs a home: ${opts.join(' or ')}.${ready ? ' He has what it takes.' : ''}` : 'Needs a home. He will build one soon.';
+        home = opts.length ? `Needs a home: ${opts.join(' or ')}.${ready ? ' ' + pron(m).He + ' has what it takes.' : ''}` : 'Needs a home. ' + pron(m).He + ' will build one soon.';
       }
       const lines = m.j.entries.filter((e) => e.k === 'pet' && e.d && e.d.kind === k).slice(-3).reverse()
         .map((e) => `<li><span class="time">${esc(dayShort(m, e.t))}</span><span class="txt">${esc(e.x)}</span></li>`).join('');

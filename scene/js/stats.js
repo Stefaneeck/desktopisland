@@ -28,8 +28,13 @@ CW.stats = (function () {
     cpuEma: 0,
   };
   s.cpuEma = s.current.cpu;
+  // A name as the scene's pixel font can show it: upper case letters, digits, spaces and dashes, at most 12.
+  s.cleanName = (n) => String(n || '').toUpperCase().replace(/[^A-Z0-9 -]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
   // Preview: ?daynight=0 keeps it daytime (as the tray menu's "Day and night" switch does).
   if (q.get('daynight') === '0' && CW.config) CW.config.dayNight = false;
+  // Preview: ?gender=female&name=robin (as the tray menu's "Castaway" sets them).
+  if (CW.config && ['male', 'female'].includes(q.get('gender'))) CW.config.gender = q.get('gender');
+  if (CW.config && q.get('name') != null) CW.config.name = s.cleanName(q.get('name'));
   // Preview: ?rain=0.7 makes it rain (a shower, not the CPU storm); ?rainbow=1 is just after one.
   s.wxForce = ['cloudy', 'rain', 'storm'].includes(q.get('wx')) ? q.get('wx') : null; // preview: ?wx=storm
   s.rainForce = q.has('rain') ? Math.max(0, Math.min(1, num('rain', 0.7))) : null;
@@ -100,6 +105,10 @@ CW.stats = (function () {
           CW.config.dayNight = m.dayNight;
           if (CW.main && CW.main.settingsChanged) CW.main.settingsChanged();
         }
+        const g0 = CW.config.gender, n0 = CW.config.name;
+        if (m.gender === 'male' || m.gender === 'female') CW.config.gender = m.gender;
+        if (typeof m.name === 'string') CW.config.name = s.cleanName(m.name);
+        if ((g0 !== CW.config.gender || n0 !== CW.config.name) && CW.main && CW.main.whoChanged) CW.main.whoChanged(n0 !== CW.config.name);
       } else if (m.type === 'reload') {
         location.reload();
       }

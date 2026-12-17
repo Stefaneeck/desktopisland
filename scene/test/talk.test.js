@@ -22,3 +22,13 @@ test('he does not say the same thing twice in a row, and sometimes says what fit
   }
   assert.ok(fits > 300 && fits < 1000, 'fitting lines ' + fits);
 });
+
+test('with a name he (or she) sometimes uses it; a woman checks her hair, not a beard', () => {
+  const L = require('./load.js').talkLogic, J = require('./load.js').journalLogic;
+  let named = 0;
+  for (let i = 0; i < 400; i++) if (L.pick({ h: 8, name: 'ROBIN', last: '' }).includes('ROBIN')) named++;
+  assert.ok(named > 5, 'named ' + named);
+  for (let i = 0; i < 400; i++) assert.notEqual(L.pick({ h: 12, female: true, last: '' }), 'BEARD CHECK: STILL THERE');
+  assert.match(J.radioLine('message', true), /the woman on the/);
+  assert.match(J.radioLine('message', false), /the man on the/);
+});

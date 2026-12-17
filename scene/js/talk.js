@@ -29,6 +29,8 @@ CW.talkLogic = (function () {
     if (ctx.month === 11) fits.push('JINGLE BELLS...', 'I HOPE SANTA HAS A BOAT');
     if (ctx.halloween) fits.push('BOO!', 'TRICK OR TREAT? ANYONE?', 'THE CRAB CAME AS A CRAB', 'HAPPY HALLOWEEN SHARK');
     if (ctx.easter) fits.push('HAPPY EASTER!', 'HOP HOP', 'I HOPE THE BUNNY CAN SWIM');
+    if (ctx.name) fits.push('GOOD JOB ' + ctx.name, 'YOU GOT THIS ' + ctx.name, 'OK ' + ctx.name + '. FOCUS.');
+    if (ctx.name && ctx.h < 10) fits.push('GOOD MORNING ' + ctx.name);
     const wear = ctx.wear || [];
     if (wear.includes('tie')) fits.push('IMPORTANT MEETING AT 3', 'DRESSED FOR SUCCESS');
     if (wear.includes('beanie')) fits.push('WHY AM I WEARING THIS', 'TOASTY. TOO TOASTY.');
@@ -38,6 +40,7 @@ CW.talkLogic = (function () {
     const pool = fits.length && rnd() < 0.3 ? fits : LINES;
     let s = pool[Math.floor(rnd() * pool.length)];
     if (s === ctx.last) s = pool[(pool.indexOf(s) + 1) % pool.length];
+    if (ctx.female && s === 'BEARD CHECK: STILL THERE') s = 'HAIR CHECK: STILL A MESS';
     return s;
   }
   return { LINES, pick, GAP: [15, 35] };
@@ -56,7 +59,7 @@ CW.talkLogic = (function () {
     if (!ok) return;
     if ((T.next -= dt) > 0) return;
     T.next = (L.GAP[0] + Math.random() * (L.GAP[1] - L.GAP[0])) * 60;
-    T.last = L.pick({ h: env.now.getHours(), rain: env.rain || 0, month: env.now.getMonth(), wear: Object.values(CW.guy.wear || {}), halloween: env.season.halloween, easter: env.season.easter, last: T.last });
+    T.last = L.pick({ name: CW.config.name, female: CW.config.gender === 'female', h: env.now.getHours(), rain: env.rain || 0, month: env.now.getMonth(), wear: Object.values(CW.guy.wear || {}), halloween: env.season.halloween, easter: env.season.easter, last: T.last });
     CW.fx.say(T.last, 2.6);
   };
 

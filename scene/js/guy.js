@@ -132,6 +132,9 @@ CW.guy = (function () {
       h: g.lit(COL.hair), b: g.lit(COL.band), s: g.lit(COL.skin), n: g.lit(COL.skin),
       E: g.lit(guy.eyesClosed || guy.blinkT < 0 ? COL.skinDk : COL.eye), M: g.lit(guy.mouth ? COL.eye : COL.skin),
     };
+    // Her: his head with a pink band, hair to the nape and a ponytail (below).
+    const fem = CW.config.gender === 'female', SPR = HEAD;
+    if (fem) pal.b = g.lit([228, 92, 140]);
     const put = (i, j, c) => {
       // i,j in sprite space (facing right). Rotate by quarter turns (lying down), then mirror for facing.
       let dx = i - 2.5, dy = j - 2.5;
@@ -144,8 +147,8 @@ CW.guy = (function () {
     const hat = guy.hat, cloth = hat ? null : (guy.wear || {}).head, santa = env.season.santa && !hat && !cloth;
     const CAP = [40, 110, 200], STRAW = [226, 196, 120], WOOL = [200, 50, 60], CUFF = [240, 240, 236];
     const NAVY = [28, 36, 70], GOLD = [246, 204, 60];
-    for (let j = 0; j < HEAD.length; j++) for (let i = 0; i < HEAD[j].length; i++) {
-      const ch = HEAD[j][i];
+    for (let j = 0; j < SPR.length; j++) for (let i = 0; i < SPR[j].length; i++) {
+      const ch = SPR[j][i];
       if (ch === '.') continue;
       if (hat && ch === 'b') { put(i, j, g.lit(hat === 'crown' ? GOLD : NAVY)); continue; }
       if (cloth && ch === 'b') { put(i, j, g.lit(cloth === 'cap' ? CAP : cloth === 'strawhat' ? STRAW : CUFF)); continue; }
@@ -159,8 +162,16 @@ CW.guy = (function () {
     const stage = guy.beardOverride != null ? guy.beardOverride : env.beard;
     const bc = g.lit(stage >= 5 ? g.mix(COL.beard, COL.beardOld, 0.35) : COL.beard);
     const stub = g.lit(g.mix(COL.skin, COL.beard, 0.55));
-    for (const [i, j, k] of beardPixels(stage)) put(i, j, k === 's' ? stub : bc);
-    if (stage >= 2 && guy.mouth) put(5, 4, pal.E);
+    if (fem) {
+      // No beard: hair to the nape, and a ponytail from the band that grows a little with the days
+      // (cut after a restart) and sways in the wind.
+      put(0, 4, pal.h);
+      const tail = 3 + Math.floor(stage / 2), sway = Math.sin(env.t * (5 + env.wind * 10)) > 0.4 ? 1 : 0;
+      for (let k = 0; k < tail; k++) put(k === 0 ? -1 : -2 - (k > 1 ? sway : 0), 1 + k, pal.h);
+    } else {
+      for (const [i, j, k] of beardPixels(stage)) put(i, j, k === 's' ? stub : bc);
+      if (stage >= 2 && guy.mouth) put(5, 4, pal.E);
+    }
     // Headgear.
     const flutter = Math.sin(env.t * (6 + env.wind * 12)) > 0 ? 1 : 0;
     if (hat === 'captain') {
@@ -191,13 +202,15 @@ CW.guy = (function () {
       // Easter Sunday: bunny ears folded from palm leaves (the band stays on).
       const l = g.lit([96, 170, 70]), d = g.lit([60, 124, 50]);
       for (const i of [1, 3]) { put(i, 0, d); put(i, -1, l); put(i, -2, l); put(i, -3, d); }
-      put(-1, 1, g.lit(COL.bandDk)); put(-2, 1, g.lit(COL.band));
+      if (!fem) { put(-1, 1, g.lit(COL.bandDk)); put(-2, 1, g.lit(COL.band)); }
     } else if (santa) {
       const r = g.lit(COL.hat), w = g.lit(COL.hatW);
       for (let i = 0; i < 6; i++) put(i, 0, r);
       for (let i = 1; i < 5; i++) put(i, -1, r);
       put(1, -2, r); put(2, -2, r); put(0, -2, r);
       put(-1, -1 + flutter, r); put(-2, 0 + flutter, w);
+    } else if (fem) {
+      // (the ponytail stands in for the band's tails)
     } else {
       put(-1, 1, g.lit(COL.bandDk)); put(-2, 1 + flutter, g.lit(COL.band)); put(-2, 2, g.lit(COL.bandDk));
     }
@@ -214,11 +227,13 @@ CW.guy = (function () {
       return;
     }
     const J = guy.joints();
+    const fem = CW.config.gender === 'female';
     const skin = g.lit(COL.skin), skinDk = g.lit(COL.skinDk), sh = g.lit(COL.shorts), shDk = g.lit(COL.shortsDk);
     const rot = Math.abs(guy.pose.rot) > 45;
     // A shirt he found: torso colour by pattern, short sleeves.
-    const wear = guy.wear || {}, top = wear.top;
-    const TOPS = { tshirt: [236, 236, 230], hawaii: [214, 60, 50], stripes: [236, 236, 230] };
+    // Her own top, when she has found nothing to wear: a coral tank top (no sleeves).
+    const wear = guy.wear || {}, top = wear.top || (fem ? 'tank' : null);
+    const TOPS = { tshirt: [236, 236, 230], hawaii: [214, 60, 50], stripes: [236, 236, 230], tank: [238, 110, 100] };
     const shirt = (s, o) => {
       const i = Math.floor(s), j = Math.round(o * 2);
       let c = TOPS[top];
@@ -226,7 +241,7 @@ CW.guy = (function () {
       if (top === 'hawaii' && (i * 2 + j * 3 + 20) % 5 === 0) c = [250, 214, 60];
       return g.lit(o < -1 ? g.mix(c, [0, 0, 0], 0.22) : c);
     };
-    const sleeve = top ? (top === 'stripes' ? [40, 50, 110] : TOPS[top]) : null;
+    const sleeve = top && top !== 'tank' ? (top === 'stripes' ? [40, 50, 110] : TOPS[top]) : null;
     const halfway = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     // Far limbs (darker).
     limb(J.sh, J.e2, skinDk, 1); limb(J.e2, J.h2, skinDk, 1);

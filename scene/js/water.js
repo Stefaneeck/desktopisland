@@ -165,7 +165,8 @@ CW.sharkLogic = (function () {
   // Out from the beach a little way (never far), a dive, floating on his back, and back to shake off.
   A.swim = function* () {
     const guy = G(), w = W();
-    const side = Math.random() < 0.5 ? -1 : 1, shore = side < 0 ? w.shoreL + 1 : w.shoreR - 1, wl = Math.round(w.wl);
+    const ss = CW.stats.q && CW.stats.q.get('swimside'); // preview: l or r
+    const side = ss === 'l' ? -1 : ss === 'r' ? 1 : Math.random() < 0.5 ? -1 : 1, shore = side < 0 ? w.shoreL + 1 : w.shoreR - 1, wl = Math.round(w.wl);
     yield* walkTo(shore - side * 4);
     guy.face = side;
     say(pick(['SWIM TIME!', 'IN WE GO', 'LOOKS NICE']), 1.5);
@@ -174,10 +175,18 @@ CW.sharkLogic = (function () {
     const out = shore + side * rnd(12, 24);
     const stroke = (t) => { const s = Math.sin(t * 6); guy.setPose('swim', { a1s: 170 + s * 40, a2s: 150 - s * 40, l1h: 10 + s * 15, l2h: -10 - s * 15 }); };
     const swimTo = (tx) => wait(30, (t, dt) => { guy.x = toward(guy.x, tx, 6 * dt); guy.face = Math.sign(tx - guy.x) || guy.face; guy.bed = wl + 3; stroke(t); if (Math.random() < 0.05) FX().splash(guy.x - guy.face * 3, wl, 1); if (guy.x === tx) return false; });
+    let after = null;
+    const DONE = {};
     try {
       guy.free = true; guy.swim = true;
       FX().splash(guy.x + side * 3, wl, 5);
       yield* swimTo(out);
+      // Very rarely, company (preview: ?mate=shark, ?mate=any).
+      const mate = CW.mates && CW.mates.roll && CW.mates.roll();
+      if (mate) {
+        const r = yield* CW.mates.encounter(mate, { side, shore, wl, swimTo, stroke });
+        if (r && r.end) { after = r.after; throw DONE; }
+      }
       // What he does out there (preview: ?swim=dive.float.lap.wave).
       const want = CW.stats.q && CW.stats.q.get('swim');
       const bits = want ? want.split('.') : ['float'].concat(['dive', 'lap', 'lap', 'wave'].sort(() => Math.random() - 0.5).slice(0, 2)).sort(() => Math.random() - 0.5);
@@ -210,13 +219,15 @@ CW.sharkLogic = (function () {
         }
       }
       yield* swimTo(shore);
+    } catch (e) {
+      if (e !== DONE) throw e;
     } finally {
       guy.swim = false; guy.free = false; guy.bed = null; guy.hidden = false; guy.eyesClosed = false;
       guy.x = w.clampX(guy.x);
     }
     yield* hold('stand', 1.6, () => { guy.jitter = 0.9; if (Math.random() < 0.3) FX().drip(guy.x, w.groundY(guy.x) - 12, 1); });
     guy.jitter = 0;
-    say(pick(['REFRESHING', 'BRRR', 'LOVELY']), 1.4);
+    say(after || pick(['REFRESHING', 'BRRR', 'LOVELY']), 1.4);
     yield* hold('stand', 1.2, null, { head: -6 });
     void headY;
   };

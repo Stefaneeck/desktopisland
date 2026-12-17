@@ -18,6 +18,8 @@ To update, run the setup of the new version: it closes the running island, insta
 
 ## What he does
 
+He can be a she: **Castaway › Man / Woman** in the tray menu. She looks like him with a pink headband, a coral tank top and a ponytail instead of a beard; the ponytail grows a little over the days, and after a restart she cuts it (where he shaves). **Castaway › Give a name...** names your castaway: it heads the logbook ("Robin's logbook"), turns up now and then in what they say to themselves ("GOOD MORNING ROBIN"), and they answer to it straight away ("CALL ME ROBIN!"). The rest of this page says "he"; read "she" if you like.
+
 The island reacts to your PC (the weather is its own, see Weather):
 
 | Your PC | On the island |
@@ -25,7 +27,7 @@ The island reacts to your PC (the weather is its own, see Weather):
 | Clock and date | Real sunrise, sunset, moon phase and stars where you are (worked out from the PC's time zone). He goes to bed somewhere between 21:00 and 23:00 (a different time each night) and gets up a little before sunrise (06:30 at the earliest, 08:00 at the latest), does jumping jacks in the morning, fishes and cooks at lunch (12:00) and dinner (18:00), and lights a fire when it gets dark. Santa hat and palm-tree lights in December, fireworks at midnight on New Year's Eve, sunglasses in July and August, a coconut lantern at Halloween and an egg hunt at Easter (see below). Day and night can be switched off in the tray menu. |
 | Free space on C: | Not used: each island gets its own size once, somewhere between 82% and full size (82% is the smallest where everything he builds still fits). (With `islandFromDisk: true` in `config.js` the island follows the free space on C: instead.) |
 | Recycle Bin | Junk washes ashore. Empty the bin and he burns the junk in a bonfire. |
-| Days since last restart | Beard length. After a restart he shaves it off. |
+| Days since last restart | Beard length (ponytail length for a woman). After a restart he shaves it off (she cuts it). |
 | No keyboard or mouse for 5 minutes | He naps in the hammock. When you're back he wakes up and waves. (On some afternoons he also takes a short nap of his own, now and then.) |
 
 ### Desktop icons
@@ -153,6 +155,8 @@ Very rarely (fewer than 1 day in 100, in the daytime) a small pod of dolphins sw
 
 On about half the days, in calm dry weather, he goes for a swim: never far from the beach. He swims a few lengths, floats on his back with his hands behind his head, dives under and comes up with a "PFFAH!", or waves at the island, then shakes himself dry.
 
+Very rarely (about 1 swim in 20) he gets company out there: a couple of dolphins circle him and leap ("WHEEE!"), a sea turtle swims a lap with him (and wins), a school of little fish swirls round him ("IT TICKLES!"), a manta glides right underneath him and then jumps, a jellyfish drifts into him ("OW! OW! OW!") and he swims straight back, or, rarest of all, a shark fin closes in and follows him all the way to the beach ("NOPE. NOPE. NOPE."). Each one goes in the logbook.
+
 Very rarely, after something goes wrong at sea (a fish that got away, a reef shark he let go, a raft trip that ended with a shark), a shark hangs around for the best part of a day. Its fin shows off the shore on his side of the island for a few minutes, goes under, and comes back half an hour or an hour later, while he fishes, plays or just sits. He keeps an eye on it from where he sits, or goes to the water's edge to shout at it ("FIND YOUR OWN FISH") and sometimes throws a shell so it goes under. It may take a fish right off his line. While it's around he doesn't swim, float or surf, and the raft stays on the beach. It won't come back for at least ten days after.
 
 ### Weather
@@ -170,13 +174,13 @@ On about one day in eight a shower passes over in the daytime: 25 to 70 minutes 
 
 The sun and moon follow your real sky. Where "your sky" is comes from the PC's time zone: about 200 time zones map to a city (Europe/Brussels is Brussels, America/New_York is New York), and anything else falls back to a spot worked out from the UTC offset. No location permission, no network. To pin a place, put `lat` and `lon` in `config.js`. The tray menu shows the place it uses (**Sun and moon over Brussels**).
 
-**Day and night** in the tray menu switches it off: the island stays in daylight around the clock, he never goes to bed, and he writes in his logbook after 19:00 instead of by the evening fire. The setting is kept in `%LOCALAPPDATA%\Castaway\settings.json`.
+**Day and night** in the tray menu switches it off: the island stays in daylight around the clock, he never goes to bed, and he writes in his logbook after 19:00 instead of by the evening fire. The setting is kept in `%LOCALAPPDATA%\Castaway\settings.json`, together with man or woman and the name.
 
 ### Nights
 
 - **Fire.** When it gets dark he lights the fire: kindling from the salvage pile (or twigs from under the palm), a fire drill, some blowing, and sometimes a few tries when the wood is damp. He feeds it during the evening. At bedtime he banks it so embers glow through the night; by morning it's out. A heavy storm puts it out.
 - **Bedtime.** He writes in his logbook if he hasn't yet, banks the fire, says good night to his pets and yawns his way into the hut, the hammock or the sand. While he's in the hut a candle flickers faintly in the window, and the lantern by the door flickers through the night.
-- **In his sleep.** Zzz, some sleep-talk, and two or three dreams a night in a thought bubble: a ship that stops for him, a feast, the fish of his life, home, flying with the gulls, treasure, one of his pets, snow in winter. Now and then a shark chases his raft and he wakes up with a start. He sometimes dreams when he dozes off in the hammock or over his book too ("WHAT A DREAM"), and some mornings a dream goes in the logbook.
+- **In his sleep.** Zzz, some sleep-talk, and a dream in a thought bubble every hour or so (and often one right away when you look at the desktop while he's asleep): a ship that stops for him, a feast, the fish of his life, home, flying with the gulls, treasure, one of his pets, snow in winter. Now and then a shark chases his raft and he wakes up with a start. He sometimes dreams when he dozes off in the hammock or over his book too ("WHAT A DREAM"), and some mornings a dream goes in the logbook.
 - **Waking up at night.** Most nights something wakes him once or twice: a crab clicking on the beach (he goes to look with a torch), a coconut falling, a splash, a ship's horn (he runs out waving the torch), far-off thunder, a nightmare, the parrot squawking, a sleepless hour by the fire, a shooting star, or a midnight snack. Then back to bed.
 - **Morning.** He gets up about 45 minutes before sunrise, stretches, and says good morning to his pets.
 
@@ -198,7 +202,7 @@ Everything he built, caught, cooked, found and is doing right now is saved every
 ## Running it
 
 - Installed, it lives in `%LOCALAPPDATA%\Programs\Castaway Desktop`; a development build runs from `app\` (see Building). Look for the palm icon in the system tray.
-- Tray menu: **Logbook**, **Day and night**, **Pause**, **Reload scene**, **Preview with test controls**, **Start with Windows**, **Exit**. Double-click the tray icon to open the logbook.
+- Tray menu: **Logbook**, **Day and night**, **Castaway** (man or woman, and a name), **Pause**, **Reload scene**, **Preview with test controls**, **Start with Windows**, **Exit**. Double-click the tray icon to open the logbook.
 - It pauses when a maximized or fullscreen window covers the desktop, and while the PC is locked.
 - `Castaway.exe --exit` stops it from a script. `Castaway.exe --logbook` opens the logbook (and starts the app if it isn't running). `Castaway.exe --uninstall` removes the installed app (what Settings › Apps runs; add `--silent` to skip the question and keep the island); on a development build it only removes it from startup.
 - Log: `%LOCALAPPDATA%\Castaway\castaway.log` (what he's doing, what got built while you were away, saves and restores).
@@ -237,8 +241,10 @@ Everything he built, caught, cooked, found and is doing right now is saved every
   | `dolphins=l` | a pod of dolphins comes by a few seconds in (`l` or `r` for the tip; `dolphins` alone picks one) |
   | `fly=banner` | something flies over a few seconds in (`jet`, `banner`, `heli`, `balloon`, `blimp`, `geese`, `ufo`; `fly` alone picks one) |
   | `swim=float.dive` | what he does on a swim (`act=swim`): `float`, `dive`, `lap`, `wave` |
+  | `mate=shark` | company on that swim (`dolphins`, `turtle`, `fish`, `manta`, `jelly`, `shark`, or `any`); `swimside=l` or `r` picks the beach |
   | `disk=0.2&islanddisk` | island size by free disk space (here 20%), as with `islandFromDisk` on |
   | `daynight=0` | day and night off: always daytime |
+  | `gender=female&name=robin` | a woman, and a name (as the tray menu's **Castaway** sets them) |
   | `tz=Australia/Sydney` | sun and moon for this time zone's city (`lat=-33.9&lon=151.2` for an exact spot) |
   | `rain=0.7` | rain right now, at this strength (0 to 1) |
   | `rainbow=1` | a rainbow right now (daytime) |

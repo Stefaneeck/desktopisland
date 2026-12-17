@@ -63,7 +63,7 @@ CW.radio = (function () {
     if (forced && now.getTime() >= forced.start && now.getTime() < forced.end) return forced;
     return L.signal(now);
   };
-  const out = (text) => { const guy = G(); if (CW.nights) CW.nights.sfx(text, guy.x - guy.face * 12, (guy.headTop ? guy.headTop[1] : 200) - 4); };
+  const out = (text) => { const guy = G(); if (CW.config.gender === 'female') text = text.replace('THE MAN ON', 'THE WOMAN ON'); if (CW.nights) CW.nights.sfx(text, guy.x - guy.face * 12, (guy.headTop ? guy.headTop[1] : 200) - 4); };
 
   A.radio = function* () {
     const guy = G(), env = CW.env;
@@ -85,7 +85,7 @@ CW.radio = (function () {
       const p = s.prog, end = s.end;
       if (!heard || heard.key !== s.key) {
         heard = { key: s.key };
-        if (CW.journal) CW.journal.add('radio', CW.journalLogic.radioLine ? CW.journalLogic.radioLine(p.id) : 'The radio caught a signal for a minute or two.', { id: p.id });
+        if (CW.journal) CW.journal.add('radio', CW.journalLogic.radioLine ? CW.journalLogic.radioLine(p.id, CW.config.gender === 'female') : 'The radio caught a signal for a minute or two.', { id: p.id });
       }
       let i = 0, next = 0, react = rnd(6, 12);
       yield* hold('sit', 240, (t) => {

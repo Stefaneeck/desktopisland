@@ -67,6 +67,26 @@ internal sealed class CastawayContext : ApplicationContext
 
     public bool RestartRequested { get; private set; }
 
+    private static string NameLabel() => Settings.Name.Length > 0 ? "Name: " + Settings.Name + "..." : "Give a name...";
+
+    /// <summary>A small box to type the castaway's name. Null when cancelled; "" clears it.</summary>
+    private static string? AskName(string current)
+    {
+        using var form = new Form
+        {
+            Text = Setup.NAME, FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen,
+            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, TopMost = true, AutoScaleMode = AutoScaleMode.Dpi,
+            ClientSize = new Size(300, 118), Font = SystemFonts.MessageBoxFont,
+        };
+        var label = new Label { Text = "Name (up to 12 letters; empty for none):", AutoSize = true, Location = new Point(12, 12) };
+        var box = new TextBox { Text = current, MaxLength = 12, CharacterCasing = CharacterCasing.Upper, Location = new Point(12, 36), Width = 276 };
+        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(132, 76), Width = 75 };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(213, 76), Width = 75 };
+        form.Controls.AddRange(new Control[] { label, box, ok, cancel });
+        form.AcceptButton = ok; form.CancelButton = cancel;
+        return form.ShowDialog() == DialogResult.OK ? Settings.CleanName(box.Text) : null;
+    }
+
     public CastawayContext(bool layered, bool openLogbook = false, bool welcome = false)
     {
         Log.Write($"--- start (build {Environment.OSVersion.Version.Build}, layered={layered})");
@@ -86,6 +106,34 @@ internal sealed class CastawayContext : ApplicationContext
             Log.Write("day and night " + (dayNight.Checked ? "on" : "off"));
             m_Form.SendSettings();
         };
+        // Who lives on the island, and their name.
+        var who = new ToolStripMenuItem("Castaway");
+        var man = new ToolStripMenuItem("Man") { Checked = Settings.Gender == "male" };
+        var woman = new ToolStripMenuItem("Woman") { Checked = Settings.Gender == "female" };
+        var nameItem = new ToolStripMenuItem(NameLabel());
+        void SetGender(string gender)
+        {
+            if (Settings.Gender == gender) return;
+            Settings.Gender = gender; Settings.Save();
+            man.Checked = gender == "male"; woman.Checked = gender == "female";
+            Log.Write("castaway: " + gender);
+            m_Form.SendSettings();
+        }
+        man.Click += (_, _) => SetGender("male");
+        woman.Click += (_, _) => SetGender("female");
+        nameItem.Click += (_, _) =>
+        {
+            var name = AskName(Settings.Name);
+            if (name == null || name == Settings.Name) return;
+            Settings.Name = name; Settings.Save();
+            nameItem.Text = NameLabel();
+            Log.Write("castaway name: " + (name.Length > 0 ? name : "(none)"));
+            m_Form.SendSettings();
+        };
+        who.DropDownItems.Add(man);
+        who.DropDownItems.Add(woman);
+        who.DropDownItems.Add(new ToolStripSeparator());
+        who.DropDownItems.Add(nameItem);
         var place = new ToolStripMenuItem("") { Enabled = false, Visible = false };
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem(Setup.NAME + " " + Setup.Version) { Enabled = false });
@@ -95,6 +143,7 @@ internal sealed class CastawayContext : ApplicationContext
         menu.Items.Add(logbook);
         menu.Items.Add(dayNight);
         menu.Items.Add(place);
+        menu.Items.Add(who);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(pause);
         menu.Items.Add("Reload scene", null, (_, _) => m_Form.Reload());

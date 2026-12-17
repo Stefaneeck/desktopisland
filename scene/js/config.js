@@ -9,6 +9,10 @@ CW.config = {
   // Day and night follow the sun. false = always daytime (the tray menu's "Day and night" sets this too).
   dayNight: true,
 
+  // Who lives on the island: 'male' or 'female', and a name ('' for none). The tray menu's "Castaway" sets these.
+  gender: 'male',
+  name: '',
+
   // His day, in local hours (sleep wraps past midnight). Bedtime is somewhere in sleepFrom, a different time
   // each night (a single number = always that time).
   sleepFrom: [21.0, 23.0],

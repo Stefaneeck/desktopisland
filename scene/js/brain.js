@@ -821,12 +821,13 @@ CW.brain = (function () {
     guy.setPose('lie'); guy.eyesClosed = true;
     // Preview: ?dream=feast shows that dream a few seconds into a nap.
     const fd = (CW.stats.q && CW.stats.q.get('dream')) || undefined;
-    let z = 0, dreamT = nap && (fd || Math.random() < 0.45) ? (fd ? 4 : rnd(40, 150)) : Infinity, dreamt = null;
+    let z = 0, dreamT = nap && (fd || Math.random() < 0.75) ? (fd ? 4 : rnd(20, 60)) : Infinity, dreamt = null;
     try {
       yield* wait(1e9, (t) => {
         if (w.hammock) guy.bed = w.hammock.bedY || w.hammock.bed; else guy.bed = null;
         if (t > z) { z = t + 1.6; const J = guy.joints(); FX().zzz(J.head[0] + 1, J.head[1] - 4); }
-        // Now and then a nap brings a dream (one at most).
+        // Most naps bring a dream (one at most, or another when you look in on him).
+        if (CW.nights && !CW.nights.dream && CW.nights.peeked()) dreamT = t;
         if (t > dreamT && CW.nights) { dreamT = Infinity; const J = guy.joints(); dreamt = CW.nights.dreamAt(J.head[0], J.head[1] - 4, fd); }
         return stillAsleep();
       });

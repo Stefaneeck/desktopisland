@@ -196,7 +196,8 @@ CW.journalLogic = (function () {
 
     // A second line: what's on his mind.
     const mind = [];
-    if (ctx.beard >= 4) mind.push('My beard is getting very long. Maybe it is time for a fresh start.', 'Found a crumb of breakfast in my beard. From last week.');
+    if (ctx.beard >= 4) mind.push(ctx.female ? 'My hair is getting very long. Maybe it is time for a trim.' : 'My beard is getting very long. Maybe it is time for a fresh start.',
+      ctx.female ? 'Found a crumb of breakfast in my hair. From last week.' : 'Found a crumb of breakfast in my beard. From last week.');
     if (ctx.smallIsland) mind.push('The island feels smaller than it used to. Less room for my stuff.');
     if (ctx.junk >= 5) mind.push('So much junk on the beach. Someone should burn it.');
     if (ctx.homes && ctx.homes.length) mind.push(`Said good night to ${ctx.homes.join(' and ')}.`, `${ctx.homes[0]} is good company.`);
@@ -234,7 +235,7 @@ CW.journalLogic = (function () {
     message: 'The radio said: this is a message for the man on the... and then static. ME?',
     cooking: 'A cooking show on the radio. Butter. I miss butter.',
   };
-  const radioLine = (id) => RADIO[id] || 'The radio caught a signal for a minute or two.';
+  const radioLine = (id, female) => { const s = RADIO[id] || 'The radio caught a signal for a minute or two.'; return female ? s.replace('the man on the', 'the woman on the') : s; };
   return { MAX, normalize, add, dayNo, ofDay, byDay, dayKey, fromKey, hhmm, kg, fishLine, dayCatchLine, notableCatch, findLine, radioLine, salvageLine, buildLine, raftLine, petLine, thought };
 })();
 

@@ -54,7 +54,7 @@
   }
   // ---- dreams: a little animated scene in a cloud above his head ------------------------------
   // Kinds: rescue (a ship picks him up), feast, bigfish, home, flying, treasure, pet (one of his pets), snow
-  // (in winter) and shark (the nightmare). N.dreamAt(x, y) starts one; it plays for about 9 seconds.
+  // (in winter) and shark (the nightmare). N.dreamAt(x, y) starts one; it plays for about 11 seconds.
   const pal = (o) => { const r = {}; for (const k in o) r[k] = g.pack(o[k]); return r; };
   const SP = {
     ship: { rows: ['....w.....', '...ww.....', '..www.ww..', 'hhhhhhhhhh', '.hhhhhhhh.'], pal: pal({ w: [250, 248, 240], h: [128, 84, 56] }) },
@@ -193,6 +193,22 @@
     g.ambient = amb;
   }
   // Start a dream above (x, y). Not the same one twice in a row.
+  // You look at the desktop again (main.start). If he is asleep and has not dreamt for a while, he will
+  // likely be dreaming in a few seconds: N.peeked() says when, to whoever is sleeping.
+  N.soonAt = 0;
+  N.peek = function () {
+    if (!CW.env || !CW.env.now) return;
+    const now = CW.env.now.getTime() / 1000;
+    if (now - (N.lastDreamS || 0) > 480 && !N.dream && Math.random() < 0.7) N.soonAt = now + 2 + Math.random() * 4;
+  };
+  N.peeked = function () {
+    if (!N.soonAt || !CW.env.now) return false;
+    const now = CW.env.now.getTime() / 1000;
+    if (now < N.soonAt) return false;
+    const fresh = now - N.soonAt < 30;
+    N.soonAt = 0;
+    return fresh;
+  };
   N.dreamAt = function (x, y, kind) {
     let k = kind;
     if (!k) {
@@ -203,7 +219,7 @@
       const opts = kinds.filter((x) => x !== N.lastKind);
       k = pick(opts.length ? opts : kinds);
     }
-    const d = { k, x, y, t: 0, life: kind === 'shark' ? 4.5 : 9.5 };
+    const d = { k, x, y, t: 0, life: kind === 'shark' ? 4.5 : 11.5 };
     if (k === 'pet') d.pet = pick(homes());
     N.dream = d;
     N.lastKind = k;
@@ -296,7 +312,7 @@
       if (!p) continue;
       if (p.home) homes_.push(petName(k)); else if (p.trust >= PL.KINDS[k].need) friendsOnly.push(petName(k));
     }
-    return { entries: CW.journal.today(), beard: env.beard, smallIsland: W().R < 70, junk: W().junk.filter((j) => !j.burn).length, homes: homes_, friendsOnly, moon: env.moonPhase, rainy: env.storm > 0.3 || env.rain > 0.2 || CW.journal.has('weather', (e) => !!(e.d && e.d.rain)) };
+    return { entries: CW.journal.today(), female: CW.config.gender === 'female', beard: env.beard, smallIsland: W().R < 70, junk: W().junk.filter((j) => !j.burn).length, homes: homes_, friendsOnly, moon: env.moonPhase, rainy: env.storm > 0.3 || env.rain > 0.2 || CW.journal.has('weather', (e) => !!(e.d && e.d.rain)) };
   }
   function* writeLog(short) {
     const guy = G(), w = W(), st = S();
@@ -349,10 +365,14 @@
   // Lie down and sleep until still() says otherwise. He stays in bed afterwards (getUp gets him out).
   function* lieDown(still) {
     const guy = G(), w = W(), st = S();
-    // A couple of dreams a night: the first after 30–75 minutes, then every 1.5–2.5 hours,
-    // counted from the last one, so getting up and lying down again does not bring them sooner.
-    let dreamAt = Math.max(nowS() + rnd(1800, 4500), (N.lastDreamS || 0) + rnd(5400, 9000));
-    const flavour = () => { if (nowS() > dreamAt) { dreamAt = nowS() + rnd(5400, 9000); N.lastDreamS = nowS(); dreamNow(); } };
+    // Dreams through the night: the first after 15–40 minutes, then every 50–90 minutes, counted from
+    // the last one, so getting up and lying down again does not bring them sooner. And when you look in
+    // on him (the desktop shows again), often one straight away (N.peek).
+    let dreamAt = Math.max(nowS() + rnd(900, 2400), (N.lastDreamS || 0) + rnd(3000, 5400));
+    const flavour = () => {
+      if (N.peeked()) dreamAt = 0;
+      if (nowS() > dreamAt) { dreamAt = nowS() + rnd(3000, 5400); N.lastDreamS = nowS(); dreamNow(); }
+    };
     if (bed === 'up' && st.hutUsable()) {
       const h = st.sites.hut;
       yield* walkTo(() => st.sites.hut.x, { speed: 14 });

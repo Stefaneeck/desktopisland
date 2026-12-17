@@ -2,8 +2,11 @@
 
 What changed in each version, newest first. To update, download the new `CastawayDesktop-Setup-<version>.exe` from the [Releases](../../releases) page and run it: it installs over the old version and keeps your island (the save lives in `%LOCALAPPDATA%\Castaway`).
 
-## 1.0.4 (2026-12-16)
+## 1.0.5 (2026-12-17)
 
+- **Dreams you can actually catch.** He dreams every hour or so at night instead of two or three times, most afternoon naps bring a dream, the bubble stays up a bit longer, and when you look at the desktop while he's asleep he's often dreaming within a few seconds.
+- **Man or woman, and a name.** Tray menu › Castaway: pick a man or a woman (she has a pink headband, a coral tank top and a ponytail that grows instead of a beard), and give them a name for the logbook and the odd "GOOD MORNING ROBIN".
+- **Company on a swim.** Very rarely (about 1 swim in 20) something joins him in the water: dolphins circling him, a sea turtle swimming a lap with him, a school of fish, a manta gliding underneath, a jellyfish that stings, or a shark that follows him back to the beach.
 - **Clothes and a wardrobe.** Very rarely clothes wash up (a T-shirt, a Hawaiian shirt, a striped shirt, a cap, a straw hat, a woolly hat, heart-shaped sunglasses, a necktie). He wears them, builds a peg-rail wardrobe on the hut wall once he has a few, and changes outfits when the weather asks for it or just because.
 - **A radio.** A very rare find. Mostly static, but about three times a day a signal comes through for a minute or three, and what's on varies wildly (18 kinds of broadcast, from football and opera to a numbers station), each with its own reaction.
 - **Halloween and Easter.** A carved coconut lantern and bats in the last week of October. Painted pebble eggs, a forgetful egg hunt and palm-leaf bunny ears at Easter.
@@ -17,6 +20,10 @@ What changed in each version, newest first. To update, download the new `Castawa
 - **Wildlife passing by.** In the daytime, now and then: flying fish, frigatebirds, boobies plunging into the sea, tropicbirds, terns over the fish schools and jellyfish near the shore. Rarely a manta ray leaps, and on some days a whale blows far out. Never many at once: it's still a remote island.
 - **Dolphins.** Very rarely (fewer than 1 day in 100) a pod of dolphins swims in to one tip of the island and plays there for a minute: leaping, and one pokes its head out of the water to say hello. He runs to the shore, waves back and cheers. It goes in the logbook.
 - **Fixed:** the birdhouse in the palm flickered at night. The sleeping parrot kept being sent home, arriving and falling asleep again, several times a second. Now it just sleeps.
+
+## 1.0.4 (2026-12-16)
+
+- Released from a work-in-progress build. Everything that changed since 1.0.3 is listed under 1.0.5.
 
 ## 1.0.3 (2026-12-16)
 
